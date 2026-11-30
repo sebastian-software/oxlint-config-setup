@@ -27,14 +27,14 @@ export default function Home() {
         <h1 id="hero-title">Catch a dropped promise<span className="accent"> across packages.</span></h1>
         <p className="intro">Give your team a shared Oxlint config. Start with a preset, check types with the Rust-powered tsrs backend, and scope exceptions to the files that need them.</p>
         <div className="hero-actions"><a className="primary" href="#presets">Explore the presets <span aria-hidden="true">↓</span></a>
-          <ArdoLink className="text-link" to="/guide/setup">Read the setup guide <span aria-hidden="true">↗</span></ArdoLink></div>
+          <ArdoLink className="text-link" to="/guide/setup">Install from npm <span aria-hidden="true">↗</span></ArdoLink></div>
       </div>
       <ReferenceDemo />
     </section>
     <PresetPicker />
     <section className="proof wrap" aria-labelledby="proof-title">
       <div><p className="eyebrow"><span aria-hidden="true" /> Project references</p><h2 id="proof-title">One call site.<br />Two return types.</h2></div>
-      <div><p>We installed the packed presets in a two-package monorepo. Changing the producer’s return type and rebuilding its declarations removed exactly one promise finding from the unchanged caller.</p>
+      <div><p>We tested the presets in a two-package monorepo. Changing the producer’s return type and rebuilding its declarations removed exactly one promise finding from the unchanged caller.</p>
         <ArdoLink className="text-link" to="/guide/project-references">See the test and its limits <span aria-hidden="true">↗</span></ArdoLink></div>
     </section>
   </div>;

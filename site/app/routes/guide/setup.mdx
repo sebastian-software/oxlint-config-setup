@@ -1,30 +1,71 @@
 ---
 title: Set up Oxlint Config Setup
-description: Build the package tarball, select an Oxlint preset, and scope an exception to test files.
+description: Install Oxlint Config Setup from npm and check a TypeScript file for an unhandled promise.
 ---
 
 # Set up Oxlint Config Setup
 
-To try the upcoming 0.3.0 presets, install the tarball from the current checkout. You need Node.js 24.11 or a later tested Node 24 or 26 version, plus pnpm 11. The package name is `oxlint-config-setup`.
+## Install from npm
 
-## Build the package
+Use Node.js 24.11 or later in the 24.x line, or Node.js 26.x. From your project's directory (the one with `package.json`), install the preset, Oxlint, and the `tsrs` backend as development dependencies. The commands below use the versions tested together for [Oxlint Config Setup 0.3.0](https://www.npmjs.com/package/oxlint-config-setup/v/0.3.0).
 
-In the project repository, run the packed-consumer tests. They build the package and write its installable tarball to `artifacts/`.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm run release:check
-```
-
-In your own project, use the exact tarball path printed by the release check. Add `-w` to install at a pnpm workspace root.
+Using npm
 
 ```sh
-pnpm add -D /path/to/tested-package.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+npm install -D --save-exact oxlint-config-setup@0.3.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
 
-## Choose a preset
+Using pnpm 11 (add `-w` at a workspace root)
 
-Create `oxlint.config.mts` at the project root. With no arguments the factory selects `recommended`. It follows typescript-eslint 8.74.0’s `recommended-type-checked` preset. The `strict` preset follows `strict-type-checked`, including its option changes. This example picks `strict` and allows explicit `any` in test files.
+```sh
+pnpm add -D -E oxlint-config-setup@0.3.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+```
+
+## Configure Oxlint
+
+Create `oxlint.config.mts` next to `package.json`. The default preset follows typescript-eslint’s `recommended-type-checked` rules.
+
+```ts
+import { createConfig } from "oxlint-config-setup";
+
+export default createConfig();
+```
+
+## Check a TypeScript file
+
+Use your project's `tsconfig.json`. If you're starting from scratch, create one with these settings.
+
+```json
+{
+  "compilerOptions": { "strict": true, "module": "NodeNext", "target": "ES2022", "noEmit": true }
+}
+```
+
+Save this as `example.ts` in the same directory. The promise returned by `writeDraft()` is discarded.
+
+```ts
+declare function writeDraft(): Promise<void>;
+
+export function save() {
+  writeDraft();
+}
+```
+
+Run the linter with your package manager.
+
+```sh
+npx oxlint example.ts
+```
+
+```sh
+pnpm exec oxlint example.ts
+```
+
+You should see one `typescript/no-floating-promises` error. Change the line inside `save()` to `return writeDraft();` and rerun the same command. It should exit successfully with zero findings. Omit the filename to lint the project. If workspace packages consume emitted declarations, [build the project references before linting](./project-references).
+
+## Customize a preset
+
+This `oxlint.config.mts` uses typescript-eslint’s `strict-type-checked` rules and allows explicit `any` in test files.
 
 ```ts
 import { createConfig } from "oxlint-config-setup";
@@ -37,11 +78,19 @@ export default createConfig({
 });
 ```
 
-Run `pnpm exec oxlint`. For a workspace that consumes emitted declarations, run `pnpm exec tsrs -b` first. The [project reference example](./project-references) shows why the order matters.
+## Use syntax-only lint
 
-## Use JSON or syntax-only lint
+If you want syntax checks alone, install just the preset package and Oxlint in your project.
 
-A JSON consumer can extend the installed preset by a path relative to its own `.oxlintrc.json`. This syntax-only configuration works with Oxlint alone. You can omit `tsrs` for this preset.
+```sh
+npm install -D --save-exact oxlint-config-setup@0.3.0 oxlint@1.95.0
+```
+
+```sh
+pnpm add -D -E oxlint-config-setup@0.3.0 oxlint@1.95.0
+```
+
+Use `.oxlintrc.json` as your root lint config. The preset path is relative to that file. This setup works without `tsrs` or a `tsconfig.json`.
 
 ```json
 {
@@ -49,7 +98,7 @@ A JSON consumer can extend the installed preset by a path relative to its own `.
 }
 ```
 
-The other static filenames are `essential.json`, `recommended.json`, and `strict.json`. Each generates the same findings as its factory equivalent. [Explore the presets](/#presets).
+The other static presets are `essential.json`, `recommended.json`, and `strict.json`. They use the typed backend. [Explore the presets](/#presets).
 
 ## Try the AI overlay
 
@@ -61,4 +110,4 @@ import { createConfig } from "oxlint-config-setup";
 export default createConfig({ preset: "recommended", ai: true });
 ```
 
-Run `pnpm exec oxlint -f agent` for concise findings and repair guidance. Warnings alone exit 0. Add `--deny-warnings` if CI should fail on them. The [paired TypeScript examples and results](https://github.com/sebastian-software/oxlint-config-setup/blob/main/docs/decisions/0009-ai-overlay-trial.md) show which defects the overlay found and where it flagged valid code.
+Use `-f agent` for concise findings and repair guidance. Warnings alone exit 0. Add `--deny-warnings` if CI should fail on them. The [paired TypeScript examples and results](https://github.com/sebastian-software/oxlint-config-setup/blob/main/docs/decisions/0009-ai-overlay-trial.md) show which defects the overlay found and where it flagged valid code.

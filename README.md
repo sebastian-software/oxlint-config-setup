@@ -1,6 +1,6 @@
 # Oxlint Config Setup
 
-Run typescript-eslint’s type-checked presets with Oxlint and the Rust `tsrs` backend. Use the factory for file-specific exceptions or extend a generated JSON preset. [Setup guide](https://sebastian-software.github.io/oxlint-config-setup/).
+Run typescript-eslint’s type-checked presets with Oxlint and the Rust `tsrs` backend. Use the factory for file-specific exceptions or extend a generated JSON preset. [Setup guide](https://sebastian-software.github.io/oxlint-config-setup/guide/setup/).
 
 | Preset | Active rules on TypeScript | Policy |
 | --- | ---: | --- |
@@ -11,19 +11,18 @@ Run typescript-eslint’s type-checked presets with Oxlint and the Rust `tsrs` b
 
 The reference is `@typescript-eslint/eslint-plugin@8.74.0`. The release gate checks rule membership, severity, options, file scope, and concrete findings against ESLint. [Preset parity and engine differences](docs/decisions/0010-upstream-preset-parity.md).
 
-## Try the current checkout
+## Install from npm
 
-From a clean checkout, build the package with pnpm 11. The gate installs the same tarball with npm and pnpm and prints its path and SHA-256.
+In your project, install the preset, Oxlint, and the typed backend with Node.js 24.11 or later in the 24.x line, or Node.js 26.x.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm run release:check
+npm install -D --save-exact oxlint-config-setup@0.3.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
 
-Install the tarball in a consumer project using the path printed by the gate. Use `-w` as well when adding development dependencies at a pnpm workspace root. The syntax preset can omit `tsrs`.
+With pnpm 11, use the following command. Add `-w` at a workspace root. For the syntax-only preset you can omit `tsrs`.
 
 ```sh
-pnpm add -D /path/to/tested-package.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+pnpm add -D -E oxlint-config-setup@0.3.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
 
 ## Configure Oxlint
@@ -50,7 +49,7 @@ Use `createConfig()` for recommended. For a JSON consumer, create `.oxlintrc.jso
 }
 ```
 
-Run `pnpm exec oxlint` from the consumer root. If Oxlint reports “Failed to find type-aware linter,” install the pinned `tsrs` in the same project as Oxlint and rerun. Point your editor’s Oxc extension at that workspace. CI can run `pnpm exec oxlint --deny-warnings` to enforce overlay warnings. In a monorepo whose packages resolve each other through emitted declarations, build the root solution to validate every reference and refresh the public declarations. Then lint the sources. With source redirects disabled, missing or stale declarations can hide a type-aware finding.
+Run `npx oxlint` or `pnpm exec oxlint` from the consumer root. If Oxlint reports “Failed to find type-aware linter,” install the pinned `tsrs` in the same project as Oxlint and rerun. Point your editor’s Oxc extension at that workspace. CI can run `pnpm exec oxlint --deny-warnings` to enforce overlay warnings. In a monorepo whose packages resolve each other through emitted declarations, build the root solution to validate every reference and refresh the public declarations. Then lint the sources. With source redirects disabled, missing or stale declarations can hide a type-aware finding.
 
 ```sh
 pnpm exec tsrs -b
@@ -94,7 +93,7 @@ Run `pnpm exec oxlint -f agent` for line-level repair guidance. A warning-only r
 
 ## Verification and design
 
-Release Please uses Conventional Commits on `main` to open a PR with the next package version and generated changelog. Merging that PR creates the component tag and GitHub release. The publish job tests the released commit and publishes the verified tarball to npm using OIDC. This repository continues the package released as 0.2.0. Its first Release Please PR targets 0.3.0. [Release workflow](.github/workflows/publish.yml), [earlier releases](https://github.com/sebastian-software/oxlint-config-setup-v1/releases).
+Release Please uses Conventional Commits on `main` to open a PR with the next package version and generated changelog. Merging that PR creates the component tag and GitHub release. The publish job tests the released commit and publishes the verified tarball to npm using OIDC. [Release workflow](.github/workflows/publish.yml), [earlier releases](https://github.com/sebastian-software/oxlint-config-setup-v1/releases).
 
 Regenerate the upstream catalog with `pnpm run sync:presets` after reviewing a dependency update. Run `pnpm run check:presets` to detect drift.
 
@@ -114,4 +113,4 @@ pnpm --dir site install --frozen-lockfile
 pnpm run site:dev
 ```
 
-Use `pnpm run site:build` and `pnpm run site:preview` for the static output. The Homepage workflow builds pull requests and deploys `main` to GitHub Pages at `/oxlint-config-setup/`. Choose **GitHub Actions** as the repository’s Pages source.
+Use `pnpm run site:build` and `pnpm run site:preview` for the static output. After building, run `node test/setup-guide.mjs` to try the guide’s commands and configs in fresh npm and pnpm projects. The Homepage workflow runs this check on pull requests and before deploying `main` to GitHub Pages at `/oxlint-config-setup/`.
