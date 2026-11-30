@@ -81,6 +81,19 @@ jobs:
             200) echo "Verifying the existing $name@$version" ;;
             *) echo "Registry lookup failed with HTTP $status" >&2; exit 1 ;;
           esac
-          curl --fail --silent --show-error --retry 4 --retry-all-errors "$url" --output "$metadata"
-          jq -e --arg expected "$integrity" \
-            '.dist.integrity == $expected and .dist.attestations.provenance.predicateType == "https://slsa.dev/provenance/v1"' "$metadata"
+          # npm scans uploads before exposing them through its public registry.
+          for attempt in {1..41}; do
+            curl --fail --silent --show-error --retry 3 --max-time 30 \
+              -H 'Cache-Control: no-cache' "https://registry.npmjs.org/$name" --output "$metadata"
+            if jq -e --arg v "$version" \
+              '."dist-tags".latest == $v and .versions[$v].dist.attestations.provenance != null' \
+              "$metadata" > /dev/null; then
+              jq -e --arg v "$version" --arg expected "$integrity" \
+                '.versions[$v].dist | .integrity == $expected and .attestations.provenance.predicateType == "https://slsa.dev/provenance/v1"' \
+                "$metadata"
+              exit 0
+            fi
+            if (( attempt < 41 )); then sleep 30; fi
+          done
+          echo "Timed out waiting for $name@$version, its provenance, and the latest dist-tag" >&2
+          exit 1
