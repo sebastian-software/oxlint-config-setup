@@ -94,7 +94,7 @@ Run `pnpm exec oxlint -f agent` for line-level repair guidance. A warning-only r
 
 ## Verification and design
 
-Release Please uses Conventional Commits on `main` to open a PR with the next package version and generated changelog. Merging that PR creates the component tag and GitHub release. The publish job tests the released commit and publishes the verified tarball to npm using OIDC. The published baseline is 0.2.0 and the next planned release is 0.3.0. [Release workflow](.github/workflows/publish.yml), [earlier releases](https://github.com/sebastian-software/oxlint-config-setup-v1/releases).
+Release Please uses Conventional Commits on `main` to open a PR with the next package version and generated changelog. Merging that PR creates the component tag and GitHub release. The publish job tests the released commit and publishes the verified tarball to npm using OIDC. This repository continues the package released as 0.2.0. Its first Release Please PR targets 0.3.0. [Release workflow](.github/workflows/publish.yml), [earlier releases](https://github.com/sebastian-software/oxlint-config-setup-v1/releases).
 
 Regenerate the upstream catalog with `pnpm run sync:presets` after reviewing a dependency update. Run `pnpm run check:presets` to detect drift.
 
