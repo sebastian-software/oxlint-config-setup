@@ -1,6 +1,6 @@
 # 0002 — Run type-aware lint by default for TypeScript
 
-- **Status** Accepted
+- **Status** Superseded by [0006](0006-rust-type-aware-execution.md)
 - **Owner** Project maintainer
 - **Last reviewed** 2026-11-30
 - **Revisit when** A backend changes its compiler target, project-reference results diverge, or measurements justify switching the recommended install.
@@ -26,3 +26,4 @@ A syntax-first default gives an easier first command, but leaves promise and uns
 Milestone 2 runs a reference-workspace fixture with and without built declarations, a file outside the TS project, and a missing backend. Compare each lane's lint IDs and compiler diagnostics separately. A failure to resolve the project or engine must be visible to the user. [Roadmap](../../ROADMAP.md).
 
 - 2026-11-30 — Accepted the typed default, syntax escape hatch, and independent backend qualification. No supported peer range has been declared.
+- 2026-11-30 — [ADR 0006](0006-rust-type-aware-execution.md) adopted a single Rust backend and replaced this qualification plan.

@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const mode = process.argv[2];
-assert.ok(["syntax", "go", "rust"].includes(mode));
+assert.ok(["syntax", "rust"].includes(mode));
 
 function run(bin, args, expectedExit) {
   const result = spawnSync(bin, args, { encoding: "utf8", timeout: 60_000 });
@@ -37,13 +37,11 @@ if (mode === "syntax") {
   check("compiler diagnostics in linted files", ["--type-aware", "--type-check"], ["ignored.ts", "mismatch.ts"], [
     "mismatch.ts typescript(TS2322) error",
   ]);
-  const compiler = run("tsc", ["--noEmit", "--pretty", "false"], 1);
+  const compiler = run("tsrs", ["--noEmit", "--pretty", "false"], 2);
   for (const name of ["ignored.ts", "mismatch.ts"]) {
     assert.ok(compiler.split("\n").some(line => line.startsWith(name + "(") && line.includes("TS2322")));
   }
-}
 
-if (mode === "go") {
   // A package export exists so a failed bare extends cannot be attributed to a missing package.
   const pkg = "node_modules/local-preset";
   mkdirSync(pkg);

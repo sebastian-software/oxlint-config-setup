@@ -5,10 +5,11 @@ An accepted record guides implementation. A proposed record has a named question
 | ID | Status | Decision | Next review |
 | --- | --- | --- | --- |
 | [0001](0001-factory-and-presets.md) | Accepted | Build named presets with the public factory | First packed consumer |
-| [0002](0002-type-aware-execution.md) | Accepted | Make typed lint the TS default and qualify backends separately | First project-reference matrix or a backend target change |
+| [0002](0002-type-aware-execution.md) | Superseded by [0006](0006-rust-type-aware-execution.md) | Qualify two typed backends | Historical |
 | [0003](0003-customization.md) | Proposed | Name the scope of every rule edit | First implementation with overlapping globs |
 | [0004](0004-agent-overlay.md) | Accepted | Offer an opt-in, evaluated agent overlay | First paired evaluation or any promotion into the overlay |
 | [0005](0005-rule-ownership-and-upgrades.md) | Accepted | Assign one owner per diagnostic and version the policy | First catalog import or a change to upstream stability |
+| [0006](0006-rust-type-aware-execution.md) | Accepted | Use `tsrs` as the sole backend for type-aware lint | Compiler target change or a reproducible compatibility gap |
 
 ## Maintaining a record
 

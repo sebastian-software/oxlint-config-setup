@@ -14,7 +14,9 @@ A greenfield design for teams that want a ready-to-use TypeScript lint policy an
 
 ## Intended consumer experience
 
-The proposed default is the recommended type-aware preset. A named syntax-only preset serves projects without a TypeScript program. The build will use the same factory for the ready-made presets that a team can call from its own `oxlint.config.mts`. This sketch uses a placeholder package name.
+The default design uses the recommended type-aware preset with Oxlint and `tsrs`, the Rust port of the TypeScript compiler. [Backend decision](docs/decisions/0006-rust-type-aware-execution.md).
+
+A named syntax-only preset serves projects without a TypeScript program. The build will use the same factory for the ready-made presets that a team can call from its own `oxlint.config.mts`. This sketch uses a placeholder package name.
 
 ```ts
 import { createConfig } from "<v2-package>";
@@ -34,7 +36,7 @@ The root setting changes promise handling throughout the baseline. The test sett
 
 ## Replay the research
 
-From the repository root, with Node.js 24 and pnpm 11 on your path, run the command below. It creates three temporary consumers and prints their location. Each uses an exact Oxlint version and an isolated dependency set.
+From the repository root, with Node.js 24 and pnpm 11 on your path, run the command below. It creates two temporary consumers and prints their location. One installs Oxlint alone. The other adds `tsrs` and exercises typed lint, project-wide type checking, and config overrides.
 
 ```sh
 sh docs/research/probe/replay.sh
