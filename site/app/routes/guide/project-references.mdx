@@ -1,0 +1,29 @@
+---
+title: Lint across project references
+description: See which findings depend on emitted declarations in a two-package TypeScript workspace.
+---
+
+# Lint across project references
+
+A TypeScript application imports `notify` from a second workspace package. At the call site, `notify();` stays the same throughout the test. Its imported return type determines whether `typescript/no-floating-promises` reports a dropped promise.
+
+| Producer return type | Emitted declaration | Result with source redirects disabled |
+| --- | --- | --- |
+| `Promise<void>` | Current | The call reports a floating promise. |
+| `number` | Still declares a promise | The finding remains. |
+| `number` | Rebuilt with `tsrs -b` | The finding disappears. |
+
+## Build before linting
+
+With `disableSourceOfProjectReferenceRedirect` enabled, a missing declaration also hid two typed findings in this fixture. With TypeScript’s default source redirect, Oxlint recovered both from the referenced project’s source. A reference-aware build checks the whole solution and refreshes the public declarations.
+
+```sh
+pnpm exec tsrs -b
+pnpm exec oxlint
+```
+
+## What we verified
+
+Fresh npm and pnpm consumers installed a tarball. The factory and JSON configs reported identical rule IDs, paths, lines, and severities. Essential reported 5 intentional defects, recommended 11, and strict 15. All repaired examples passed.
+
+The November 30, 2026 matrix covers macOS arm64, Node 24.11.0, 24.22.3, and 26.13.1, Oxlint 1.95.0 and 1.96.0, and `tsrs@7.1.0-beta.tsrs6`. The [test harness](https://github.com/sebastian-software/oxlint-config-setup/blob/main/test/references.mjs) contains the fixtures’ expectations. [Set up the preview](./setup).

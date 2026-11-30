@@ -21,7 +21,10 @@
   "scripts": {
     "build": "tsrs -p tsconfig.json && node scripts/generate-presets.mjs",
     "prepack": "pnpm run build",
-    "test": "node test/packed.mjs"
+    "test": "node test/packed.mjs",
+    "site:dev": "pnpm run build && pnpm --dir site dev",
+    "site:build": "pnpm run build && pnpm --dir site build",
+    "site:preview": "pnpm --dir site preview"
   },
   "peerDependencies": {
     "oxlint": "1.95.0 || 1.96.0",

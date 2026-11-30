@@ -1,0 +1,5 @@
+{
+  "extends": "ardo/tsconfig",
+  "compilerOptions": { "resolveJsonModule": true },
+  "include": ["app/**/*", "ardo.config.ts"]
+}

@@ -1,0 +1,52 @@
+---
+title: Set up Oxlint Config Setup
+description: Build the v2 tarball, select an Oxlint preset, and scope an exception to test files.
+---
+
+# Set up Oxlint Config Setup
+
+The v2 preview installs from a local tarball. You need Node.js 24.11 or a later tested Node 24 or 26 version, plus pnpm 11. The package name for this preview is `oxlint-config-setup-v2`.
+
+## Build the package
+
+In the v2 repository, run the packed-consumer tests. They build the package and write its installable tarball to `artifacts/`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+```
+
+In your own project, replace the path below with the path to your copy. Add `-w` to install at a pnpm workspace root.
+
+```sh
+pnpm add -D /path/to/oxlint-config-setup-v2-0.0.1.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+```
+
+## Choose a preset
+
+Create `oxlint.config.mts` at the project root. With no arguments the factory selects `recommended`. This example picks `strict` and allows a debugger only in test files.
+
+```ts
+import { createConfig } from "oxlint-config-setup-v2";
+
+export default createConfig({
+  preset: "strict",
+  overrides: [
+    { files: ["**/*.test.ts"], rules: { "eslint/no-debugger": "off" } },
+  ],
+});
+```
+
+Run `pnpm exec oxlint`. For a workspace that consumes emitted declarations, run `pnpm exec tsrs -b` first. The [project reference example](./project-references) shows why the order matters.
+
+## Use JSON or syntax-only lint
+
+A JSON consumer can extend the installed preset by a path relative to its own `.oxlintrc.json`. This syntax-only configuration works with Oxlint alone. You can omit `tsrs` for this preset.
+
+```json
+{
+  "extends": ["./node_modules/oxlint-config-setup-v2/dist/syntax.json"]
+}
+```
+
+The other static filenames are `essential.json`, `recommended.json`, and `strict.json`. Each generates the same findings as its factory equivalent. [Explore the presets](/#presets).

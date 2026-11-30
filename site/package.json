@@ -1,0 +1,16 @@
+{
+  "name": "oxlint-config-setup-site",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "node prepare-presets.mjs && ardo dev",
+    "build": "node prepare-presets.mjs && ardo build",
+    "preview": "ardo preview"
+  },
+  "dependencies": {
+    "ardo": "6.9.1",
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0"
+  }
+}
