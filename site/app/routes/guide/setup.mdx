@@ -63,18 +63,34 @@ pnpm exec oxlint example.ts
 
 You should see one `typescript/no-floating-promises` error. Change the line inside `save()` to `return writeDraft();` and rerun the same command. It should exit successfully with zero findings. Omit the filename to lint the project. If workspace packages consume emitted declarations, [build the project references before linting](./project-references).
 
+## Edit rules after creation
+
+The next release adds helpers that edit the config in place. This example allows explicit `any` in test files. Production files keep the preset's rule.
+
+```ts
+import { createConfig, disableRule } from "oxlint-config-setup";
+
+const config = createConfig();
+disableRule(config, "typescript/no-explicit-any", { scope: "tests" });
+
+export default config;
+```
+
+Use `{ files: ["src/legacy/**/*.ts"] }` to target your own file patterns. For more edits, see the [rule helpers](https://github.com/sebastian-software/oxlint-config-setup#edit-rules-after-creating-the-config).
+
 ## Customize a preset
 
-This `oxlint.config.mts` uses typescript-eslint’s `strict-type-checked` rules and allows explicit `any` in test files.
+With the `0.3.0` package installed above, this `oxlint.config.mts` uses typescript-eslint’s `strict-type-checked` rules and allows explicit `any` in test files.
 
 ```ts
 import { createConfig } from "oxlint-config-setup";
 
 export default createConfig({
   preset: "strict",
-  overrides: [
-    { files: ["**/*.test.ts"], rules: { "typescript/no-explicit-any": "off" } },
-  ],
+  scopes: [{ id: "tests", files: ["**/*.test.ts"] }],
+  customize({ scope }) {
+    scope("tests").set("typescript/no-explicit-any", "off");
+  },
 });
 ```
 

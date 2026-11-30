@@ -1,7 +1,6 @@
-import { createConfig } from "oxlint-config-setup";
+import { createConfig, disableRule } from "oxlint-config-setup";
 
-export default createConfig({
-  overrides: [
-    { files: ["**/*.test.ts"], rules: { "typescript/no-explicit-any": "off" } },
-  ],
-});
+const config = createConfig();
+disableRule(config, "typescript/no-explicit-any", { scope: "tests" });
+
+export default config;

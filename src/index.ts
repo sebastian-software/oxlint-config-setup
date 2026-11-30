@@ -2,9 +2,11 @@ import type { OxlintConfig, OxlintOverride, RuleCategories } from "oxlint";
 import { compatibilityFiles, compatibilityRules } from "./upstream.generated.js";
 import { aiRulesFor, rulesFor, type Domain, type LocalRules, type Preset } from "./catalog.js";
 import { ruleEditor, type RuleEditor } from "./rule-editor.js";
+import { nameScope } from "./rule-helpers.js";
 
 export type { Domain, Preset, RuleId } from "./catalog.js";
 export type { RuleEditor } from "./rule-editor.js";
+export { addRule, configureRule, disableAllRulesBut, disableRule, setRuleSeverity, type RuleTarget } from "./rule-helpers.js";
 
 export interface ConfigOptions {
   preset?: Preset;
@@ -73,6 +75,7 @@ export function createConfig(options: ConfigOptions = {}): OxlintConfig {
     editors.set(id, ruleEditor(id, local, preset, use));
     const override: OxlintOverride = { files: [...files], rules: local };
     if (use !== undefined) override.plugins = [...domainPlugins[use]];
+    nameScope(override, id);
     return override;
   });
 

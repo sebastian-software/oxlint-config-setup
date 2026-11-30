@@ -1,4 +1,4 @@
-import { createConfig } from "oxlint-config-setup";
+import { addRule, configureRule, createConfig, disableRule } from "oxlint-config-setup";
 import type { OxlintConfig } from "oxlint";
 
 export const config: OxlintConfig = createConfig({
@@ -18,3 +18,12 @@ export const config: OxlintConfig = createConfig({
     root.set("eslint/no-debugger", ["error", { allow: true }]);
   },
 });
+
+configureRule(config, "typescript/ban-ts-comment", [{ minimumDescriptionLength: 4 }]);
+addRule(config, "typescript/no-floating-promises", "warn", [{ ignoreVoid: false }], { files: ["**/*.ts"] });
+// @ts-expect-error The rule's options require a boolean.
+configureRule(config, "typescript/no-floating-promises", [{ ignoreVoid: "yes" }]);
+// @ts-expect-error Debugger has no option positions.
+addRule(config, "eslint/no-debugger", "error", [true]);
+// @ts-expect-error A target selects either a scope or file globs.
+disableRule(config, "typescript/no-explicit-any", { scope: "tests", files: ["*.ts"] });

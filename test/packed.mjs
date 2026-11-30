@@ -70,8 +70,7 @@ async function testConsumer(preset) {
     assert.match(missing, /Failed to find type-aware linter/);
   } else {
     cpSync(join(fixtures, "exception.mts"), mts);
-    const exception = "src/service.test.ts " + anyRule + " error";
-    checkLint(dir, expected.filter(row => row !== exception), [...sourcePaths, clean]);
+    checkLint(dir, expected.filter(row => !row.includes(".test.") || !row.endsWith(anyRule + " error")), [...sourcePaths, clean]);
 
     cpSync(join(fixtures, "api.mjs"), join(dir, "api.mjs"));
     run(dir, process.execPath, ["api.mjs"]);
@@ -80,7 +79,7 @@ async function testConsumer(preset) {
       ...(path.endsWith(".test.ts") ? [] : [`${path} ${anyRule} error`]),
       `${path} ${promiseRule} warning`, `${path} ${promiseRule} warning`,
     ]);
-    for (const config of ["scoped.mts", "raw.mts"]) {
+    for (const config of ["helpers.mts", "scoped.mts", "raw.mts"]) {
       cpSync(join(fixtures, config), mts);
       run(dir, process.execPath, ["node_modules/tsrs/bin/tsrs", "--noEmit"]);
       checkLint(dir, customized, [...sourcePaths, clean]);

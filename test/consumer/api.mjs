@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createConfig } from "oxlint-config-setup";
+import { addRule, configureRule, createConfig, disableAllRulesBut, disableRule, setRuleSeverity } from "oxlint-config-setup";
 
 const promise = "typescript/no-floating-promises";
 const original = createConfig();
@@ -67,3 +67,49 @@ for (const preset of ["essential", "recommended", "strict", "syntax"]) {
 }
 assert.throws(() => createConfig({ ai: "false" }), /ai must be a boolean/);
 assert.throws(() => createConfig({ scopes: [{ ...unit, ai: null }] }), /ai must be a boolean/);
+
+const edited = createConfig({ scopes: [unit], overrides: [shared] });
+setRuleSeverity(edited, promise, "warn");
+assert.deepEqual(edited.overrides.at(-1).rules[promise], ["warn", { ignoreVoid: false }]);
+const opts = [{ ignoreVoid: true }];
+configureRule(edited, promise, opts);
+opts[0].ignoreVoid = false;
+assert.deepEqual(edited.rules[promise], ["warn", { ignoreVoid: true }]);
+assert.deepEqual(edited.overrides.at(-1).rules[promise], ["warn", { ignoreVoid: true }]);
+const count = edited.overrides.length;
+setRuleSeverity(edited, promise, "error", { scope: "unit" });
+assert.deepEqual(edited.overrides[1].rules[promise], ["error", { ignoreVoid: true }]);
+assert.equal(edited.overrides.length, count);
+assert.deepEqual(shared.rules[promise], ["warn", { ignoreVoid: false }]);
+
+const files = ["**/*.mts"];
+disableRule(edited, promise, { files });
+configureRule(edited, promise, [{ ignoreIIFE: true }], { files: [...files] });
+files.pop();
+assert.deepEqual(edited.overrides.at(-1), { files: ["**/*.mts"], rules: { [promise]: ["off", { ignoreIIFE: true }] } });
+assert.equal(edited.overrides.length, count + 1);
+disableAllRulesBut(edited, promise);
+for (const block of [edited, ...edited.overrides]) {
+  for (const [id, value] of Object.entries(block.rules)) if (id !== promise) assert.equal(value, "off");
+}
+assert.deepEqual(edited.overrides.at(-1).rules[promise], ["off", { ignoreIIFE: true }]);
+assert.deepEqual(createConfig(), original);
+
+const syntax = createConfig({ preset: "syntax" });
+assert.throws(() => addRule(syntax, promise, "error", { scope: "tests" }), /type-aware/);
+assert.throws(() => disableRule(syntax, promise, { scope: "typo" }), /Unknown scope/);
+assert.throws(() => disableRule(syntax, promise, { files: [] }), /file pattern/);
+assert.throws(() => addRule(syntax, "vitest/no-focused-tests", "error", { scope: "tests" }), /vitest scope/);
+assert.deepEqual(syntax, createConfig({ preset: "syntax" }));
+
+const compatEdits = createConfig({ overrides: [{ files: ["**/*.js"], rules: { "prefer-const": "error" } }] });
+setRuleSeverity(compatEdits, "eslint/prefer-const", "warn");
+assert.equal(compatEdits.rules["eslint/prefer-const"], undefined);
+assert.equal(compatEdits.overrides[0].rules["eslint/prefer-const"], "warn");
+assert.deepEqual(compatEdits.overrides.at(-1).rules, { "prefer-const": "warn" });
+
+const customTests = createConfig({ scopes: [{ id: "tests", files: ["suite/**/*.ts"], use: "vitest" }] });
+addRule(customTests, "vitest/no-focused-tests", "warn", { scope: "tests" });
+assert.deepEqual(customTests.overrides.at(-1).files, ["suite/**/*.ts"]);
+assert.equal(customTests.overrides.at(-1).rules["vitest/no-focused-tests"], "warn");
+assert.equal(customTests.overrides.length, 2);

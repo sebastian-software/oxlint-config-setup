@@ -16,7 +16,7 @@ mkdirSync(artifacts, { recursive: true });
 run(root, process.execPath, ["scripts/sync-upstream.mjs"]);
 run(root, "pnpm", ["pack", "--pack-destination", artifacts]);
 const digest = checksum();
-const modules = ["index", "catalog", "rule-editor", "upstream.generated"];
+const modules = ["index", "catalog", "rule-editor", "rule-helpers", "upstream.generated"];
 const entries = [
   "package.json", "README.md", "LICENSE", "dist/ai-policy.md",
   ...modules.flatMap(name => ["dist/" + name + ".js", "dist/" + name + ".d.ts"]),

@@ -27,21 +27,15 @@ pnpm add -D -E oxlint-config-setup@0.3.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 
 ## Configure Oxlint
 
-Create `oxlint.config.mts`. This example applies strict throughout the workspace, adds Vitest rules in test files, and allows explicit `any` in those tests. An unhandled promise still produces an error in the same file.
+Create `oxlint.config.mts` and export the config returned by the factory. The default is `recommended`.
 
 ```ts
 import { createConfig } from "oxlint-config-setup";
 
-export default createConfig({
-  preset: "strict",
-  scopes: [{ id: "unit", use: "vitest", files: ["**/*.test.ts"] }],
-  overrides: [
-    { files: ["**/*.test.ts"], rules: { "typescript/no-explicit-any": "off" } },
-  ],
-});
+export default createConfig();
 ```
 
-Use `createConfig()` for recommended. For a JSON consumer, create `.oxlintrc.json` with a path relative to the config file. Substitute any of the four preset names for `recommended`.
+For a JSON consumer, create `.oxlintrc.json` with a path relative to the config file. Substitute any of the four preset names for `recommended`.
 
 ```json
 {
@@ -56,24 +50,30 @@ pnpm exec tsrs -b
 pnpm exec oxlint
 ```
 
-## Edit an existing rule
+## Edit rules after creating the config
 
-Use the synchronous callback to edit root options or target a named scope. This example reports intentionally discarded promises as warnings and allows explicit `any` in test files.
+The rule helpers were added after `0.3.0`. Each call edits a catalog rule in place. Export the same config when you're done. For the published `0.3.0` package, use the [versioned setup example](https://sebastian-software.github.io/oxlint-config-setup/guide/setup/#customize-a-preset).
 
 ```ts
-import { createConfig } from "oxlint-config-setup";
+import { configureRule, createConfig, disableRule, setRuleSeverity } from "oxlint-config-setup";
 
-export default createConfig({
-  scopes: [{ id: "unit", files: ["**/*.test.ts"] }],
-  customize({ root, scope }) {
-    root.patchOptions("typescript/no-floating-promises", { ignoreVoid: false });
-    root.severity("typescript/no-floating-promises", "warn");
-    scope("unit").set("typescript/no-explicit-any", "off");
-  },
-});
+const config = createConfig({ preset: "strict" });
+disableRule(config, "typescript/no-explicit-any", { scope: "tests" });
+configureRule(config, "typescript/no-floating-promises", [{ ignoreVoid: false }]);
+setRuleSeverity(config, "typescript/no-floating-promises", "warn");
+
+export default config;
 ```
 
-Named scopes apply in declaration order. The factory appends raw overrides last. The optional domains are `react`, `node`, `vitest`, and `jest`. [Customization contract](docs/decisions/0003-customization.md), [framework rules and overlaps](docs/decisions/0008-domain-scopes.md).
+| Helper | Effect |
+| --- | --- |
+| `disableRule(config, rule, target?)` | Disable every configured occurrence, or set a file-specific exception. |
+| `setRuleSeverity(config, rule, severity, target?)` | Change severity and preserve each setting’s options. |
+| `configureRule(config, rule, options, target?)` | Replace the option arguments and preserve severity. |
+| `addRule(config, rule, severity, options?, target?)` | Write one complete setting at the root or on a target. You can pass the target directly after severity. |
+| `disableAllRulesBut(config, rule)` | Silence the other configured rules across all blocks for debugging. |
+
+Pass `{ files: ["src/adapters/**/*.ts"] }` for a custom glob or `{ scope: "unit" }` for a scope declared in `createConfig`. Built-in scope names are `tests`, `e2e`, `stories`, `scripts`, `configs`, and `declarations`. A declared scope takes precedence over a built-in name. Built-in scopes select files only. To enable framework rules, declare a scope with `use: "react"`, `"node"`, `"vitest"`, or `"jest"`. [Customization contract](docs/decisions/0003-customization.md), [framework scopes](docs/decisions/0008-domain-scopes.md).
 
 ## Enable the optional AI overlay
 

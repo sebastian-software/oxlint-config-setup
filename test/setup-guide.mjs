@@ -21,6 +21,9 @@ function command(heading, program) {
   return snippet(heading, "sh", program + " ").trim().split(/\s+/);
 }
 
+// The release-candidate job runs this example against the packed implementation.
+assert.equal(snippet("Edit rules after creation", "ts"), readFileSync(new URL("./consumer/exception.mts", import.meta.url), "utf8"));
+
 function install(dir, heading, manager) {
   mkdirSync(dir);
   writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "setup-guide-consumer", private: true }));
