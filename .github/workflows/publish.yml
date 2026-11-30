@@ -3,6 +3,8 @@ name: Release Please
 on:
   push:
     branches: [main]
+  # Retry npm publication of the latest existing GitHub release.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,6 +15,7 @@ concurrency:
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
       released: ${{ steps.release.outputs.release_created }}
@@ -29,15 +32,28 @@ jobs:
 
   publish-npm:
     needs: release-please
-    if: needs.release-please.outputs.released == 'true'
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (needs.release-please.outputs.released == 'true' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
     steps:
+      - name: Resolve the published release for a retry
+        if: github.event_name == 'workflow_dispatch'
+        id: retry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^oxlint-config-setup-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]
+          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          echo "ref=refs/tags/$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.release-please.outputs.sha }}
+          ref: ${{ needs.release-please.outputs.sha || steps.retry.outputs.ref }}
           persist-credentials: false
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -48,14 +64,14 @@ jobs:
       - run: pnpm run release:check
       - name: Publish the tested tarball and verify the registry result
         env:
-          RELEASE_VERSION: ${{ needs.release-please.outputs.version }}
+          RELEASE_VERSION: ${{ needs.release-please.outputs.version || steps.retry.outputs.version }}
         shell: bash
         run: |
           set -euo pipefail
           name=$(node -p "require('./package.json').name")
           version=$(node -p "require('./package.json').version")
           test "$version" = "$RELEASE_VERSION"
-          archive="artifacts/$name-$version.tgz"
+          archive="./artifacts/$name-$version.tgz"
           integrity="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
           url="https://registry.npmjs.org/$name/$version"
           metadata="$RUNNER_TEMP/npm-release.json"
