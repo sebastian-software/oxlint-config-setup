@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import { checkLint, run } from "./cli.mjs";
 
 const assertion = "typescript(no-unsafe-type-assertion)";
@@ -66,8 +67,8 @@ export function checkAi(dir, preset) {
   const [detail] = lint([finding("service.ts", assertion)], [service]);
   const { line, column } = detail.labels[0].span;
   for (const format of ["default", "agent"]) {
-    const report = cli(["-f", format, service]);
-    assert.ok(report.includes(assertion) && report.includes(`${service}:${line}:${column}`) && report.includes("help:"));
+    const report = stripVTControlCharacters(cli(["-f", format, service]));
+    assert.ok(report.includes(assertion) && report.includes(`${service}:${line}:${column}`) && report.includes("help:"), report);
   }
   cli(["--deny-warnings", "-f", "agent", service], 1);
 
