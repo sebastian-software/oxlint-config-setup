@@ -1,4 +1,4 @@
-# Oxlint Config Setup v2
+# Oxlint Config Setup
 
 Run typescript-eslint’s type-checked presets with Oxlint and the Rust `tsrs` backend. Use the factory for file-specific exceptions or extend a generated JSON preset. [Setup guide](https://sebastian-software.github.io/oxlint-config-setup/).
 
@@ -11,19 +11,19 @@ Run typescript-eslint’s type-checked presets with Oxlint and the Rust `tsrs` b
 
 The reference is `@typescript-eslint/eslint-plugin@8.74.0`. The release gate checks rule membership, severity, options, file scope, and concrete findings against ESLint. [Preset parity and engine differences](docs/decisions/0010-upstream-preset-parity.md).
 
-## Install the release candidate
+## Try the current checkout
 
-From a clean checkout, build and qualify the candidate with pnpm 11. The gate writes `artifacts/oxlint-config-setup-2.0.0-rc.1.tgz` and tests that archive with both npm and pnpm.
+From a clean checkout, build the package with pnpm 11. The gate installs the same tarball with npm and pnpm and prints its path and SHA-256.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm run release:check
 ```
 
-Install the tarball in a consumer project. Use `-w` as well when adding development dependencies at a pnpm workspace root. The syntax preset can omit `tsrs`.
+Install the tarball in a consumer project using the path printed by the gate. Use `-w` as well when adding development dependencies at a pnpm workspace root. The syntax preset can omit `tsrs`.
 
 ```sh
-pnpm add -D /path/to/oxlint-config-setup-2.0.0-rc.1.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+pnpm add -D /path/to/tested-package.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
 
 ## Configure Oxlint
@@ -94,7 +94,9 @@ Run `pnpm exec oxlint -f agent` for line-level repair guidance. A warning-only r
 
 ## Verification and design
 
-The [release notes](CHANGELOG.md) describe the first v2 candidate. Regenerate the upstream catalog with `pnpm run sync:presets` after reviewing a dependency update. Run `pnpm run check:presets` to detect drift.
+Release Please uses Conventional Commits on `main` to open a PR with the next package version and generated changelog. Merging that PR creates the component tag and GitHub release. The publish job tests the released commit and publishes the verified tarball to npm using OIDC. The published baseline is 0.2.0 and the next planned release is 0.3.0. [Release workflow](.github/workflows/publish.yml), [earlier releases](https://github.com/sebastian-software/oxlint-config-setup-v1/releases).
+
+Regenerate the upstream catalog with `pnpm run sync:presets` after reviewing a dependency update. Run `pnpm run check:presets` to detect drift.
 
 `pnpm test` exercises fresh pnpm consumers against the pinned Oxlint. Use `pnpm test npm 1.96.0` for the candidate version with npm. Both run the four presets as installed packages, compare the factory and JSON results, rebuild referenced declarations, and check the language server on an opened TypeScript file. [Compatibility matrix and reproduction](docs/research/2026-11-30-project-references.md).
 

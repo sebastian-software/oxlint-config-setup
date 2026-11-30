@@ -1,0 +1,70 @@
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-please-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.release.outputs.release_created }}
+      sha: ${{ steps.release.outputs.sha }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Prepare the release PR or release its merged commit
+        id: release
+        uses: googleapis/release-please-action@0dfd8538845b8e92600d271a895a5372865d4062 # v5
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish-npm:
+    needs: release-please
+    if: needs.release-please.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.22.3
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run release:check
+      - name: Publish the tested tarball and verify the registry result
+        env:
+          RELEASE_VERSION: ${{ needs.release-please.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          test "$version" = "$RELEASE_VERSION"
+          archive="artifacts/$name-$version.tgz"
+          integrity="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
+          url="https://registry.npmjs.org/$name/$version"
+          metadata="$RUNNER_TEMP/npm-release.json"
+          status=$(curl --silent --show-error --retry 3 --output "$metadata" --write-out '%{http_code}' "$url")
+          case "$status" in
+            404) npm publish "$archive" --access public --provenance --tag latest ;;
+            200) echo "Verifying the existing $name@$version" ;;
+            *) echo "Registry lookup failed with HTTP $status" >&2; exit 1 ;;
+          esac
+          curl --fail --silent --show-error --retry 4 --retry-all-errors "$url" --output "$metadata"
+          jq -e --arg expected "$integrity" \
+            '.dist.integrity == $expected and .dist.attestations.provenance.predicateType == "https://slsa.dev/provenance/v1"' "$metadata"

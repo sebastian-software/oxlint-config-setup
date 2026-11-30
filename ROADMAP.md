@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Status on November 30, 2026.** Milestone 3 adds two opt-in review warnings to the factory. The packed comparison covers diagnostics, repairs, and counterexamples. Milestone 4 aligns the two typed presets with typescript-eslint and prepares the first v2 release candidate.
+**Status on November 30, 2026.** Milestone 3 adds two opt-in review warnings to the factory. The packed comparison covers diagnostics, repairs, and counterexamples. Milestone 4 aligns the two typed presets with typescript-eslint and prepares the 0.3.0 release through Release Please.
 
 ## 0. Establish the baseline · complete
 
@@ -45,10 +45,10 @@
 
 **Verified on November 30, 2026.** On eight TypeScript files, recommended reported two errors. The overlay retained both and added five warnings. Runtime checks exposed three defective narrowing assertions and two lint-clean workarounds. The typed rule also flagged a sound adapter. Native scope exceptions, the syntax-only subset, agent output, and warning exit codes passed in packed consumers. Agent repair performance remains an open research question. [Results, alternatives, and reproduction](docs/decisions/0009-ai-overlay-trial.md).
 
-## 4. Match the upstream typed presets and prepare the release candidate
+## 4. Match the upstream typed presets and prepare the next minor release
 
 The maintainer selected typescript-eslint’s `recommended-type-checked` and `strict-type-checked` as the references for our two named presets. The release gate checks the complete active configurations and runs both engines on the same fixtures. No v1 migration work is planned. [Preset decision and evidence](docs/decisions/0010-upstream-preset-parity.md).
 
-The release gate packs the candidate once, verifies its inventory and checks its SHA-256 after fresh pnpm and npm consumer runs. It exercises static JSON, the factory, project references, scopes, editor diagnostics, and the optional AI overlay. A separate manually triggered workflow compares the current upstream presets with the pin. [Candidate notes and reproduction](CHANGELOG.md).
+The release gate packs the candidate once, verifies its inventory and checks its SHA-256 after fresh pnpm and npm consumer runs. It exercises static JSON, the factory, project references, scopes, editor diagnostics, and the optional AI overlay. A separate manually triggered workflow compares the current upstream presets with the pin. [Reproduce the package check](README.md#try-the-current-checkout).
 
-Publication is a separate maintainer decision. Future toolchain upgrades must repeat the reference comparison. Promoting an AI warning still requires paired agent repair evidence.
+Release Please prepares the version and changelog in a release PR. Merging it triggers GitHub and npm publication. Future toolchain upgrades must repeat the reference comparison. Promoting an AI warning still requires paired agent repair evidence.

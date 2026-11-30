@@ -1,6 +1,6 @@
 {
   "name": "oxlint-config-setup",
-  "version": "2.0.0-rc.1",
+  "version": "0.2.0",
   "type": "module",
   "description": "Curated, configurable Oxlint presets for TypeScript projects.",
   "packageManager": "pnpm@11.25.0",

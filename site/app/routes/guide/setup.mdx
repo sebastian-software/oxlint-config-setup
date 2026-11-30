@@ -1,25 +1,25 @@
 ---
 title: Set up Oxlint Config Setup
-description: Build the v2 tarball, select an Oxlint preset, and scope an exception to test files.
+description: Build the package tarball, select an Oxlint preset, and scope an exception to test files.
 ---
 
 # Set up Oxlint Config Setup
 
-The 2.0.0 release candidate installs from a local tarball. You need Node.js 24.11 or a later tested Node 24 or 26 version, plus pnpm 11. The package name is `oxlint-config-setup`.
+To try the upcoming 0.3.0 presets, install the tarball from the current checkout. You need Node.js 24.11 or a later tested Node 24 or 26 version, plus pnpm 11. The package name is `oxlint-config-setup`.
 
 ## Build the package
 
-In the v2 repository, run the packed-consumer tests. They build the package and write its installable tarball to `artifacts/`.
+In the project repository, run the packed-consumer tests. They build the package and write its installable tarball to `artifacts/`.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm run release:check
 ```
 
-In your own project, replace the path below with the path to your copy. Add `-w` to install at a pnpm workspace root.
+In your own project, use the exact tarball path printed by the release check. Add `-w` to install at a pnpm workspace root.
 
 ```sh
-pnpm add -D /path/to/oxlint-config-setup-2.0.0-rc.1.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+pnpm add -D /path/to/tested-package.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
 
 ## Choose a preset
