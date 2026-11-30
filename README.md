@@ -15,15 +15,19 @@ The reference is `@typescript-eslint/eslint-plugin@8.74.0`. The release gate che
 
 In your project, install the preset, Oxlint, and the typed backend with Node.js 24.11 or later in the 24.x line, or Node.js 26.x.
 
+<!-- x-release-please-start-version -->
+
 ```sh
-npm install -D --save-exact oxlint-config-setup@0.3.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+npm install -D --save-exact oxlint-config-setup@0.4.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
 
 With pnpm 11, use the following command. Add `-w` at a workspace root. For the syntax-only preset you can omit `tsrs`.
 
 ```sh
-pnpm add -D -E oxlint-config-setup@0.3.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+pnpm add -D -E oxlint-config-setup@0.4.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
+
+<!-- x-release-please-end -->
 
 ## Configure Oxlint
 
@@ -52,7 +56,7 @@ pnpm exec oxlint
 
 ## Edit rules after creating the config
 
-The rule helpers were added after `0.3.0`. Each call edits a catalog rule in place. Export the same config when you're done. For the published `0.3.0` package, use the [versioned setup example](https://sebastian-software.github.io/oxlint-config-setup/guide/setup/#customize-a-preset).
+Create the config, pass it to the rule helpers, then export the same object. Each call edits a catalog rule in place. [Try a file-specific exception](https://sebastian-software.github.io/oxlint-config-setup/guide/setup/#edit-rules-after-creation).
 
 ```ts
 import { configureRule, createConfig, disableRule, setRuleSeverity } from "oxlint-config-setup";
@@ -95,7 +99,7 @@ Run `pnpm exec oxlint -f agent` for line-level repair guidance. A warning-only r
 
 Release Please uses Conventional Commits on `main` to open a PR with the next package version and generated changelog. Merging that PR creates the component tag and GitHub release. The publish job tests the released commit and publishes the verified tarball to npm using OIDC. [Release workflow](.github/workflows/publish.yml), [earlier releases](https://github.com/sebastian-software/oxlint-config-setup-v1/releases).
 
-Regenerate the upstream catalog with `pnpm run sync:presets` after reviewing a dependency update. Run `pnpm run check:presets` to detect drift.
+Run `pnpm run release:check` to pack the candidate and run the installed-consumer tests. Regenerate the upstream catalog with `pnpm run sync:presets` after reviewing a dependency update. Run `pnpm run check:presets` to detect drift.
 
 `pnpm test` exercises fresh pnpm consumers against the pinned Oxlint. Use `pnpm test npm 1.96.0` for the candidate version with npm. Both run the four presets as installed packages, compare the factory and JSON results, rebuild referenced declarations, and check the language server on an opened TypeScript file. [Compatibility matrix and reproduction](docs/research/2026-11-30-project-references.md).
 
