@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Status on November 30, 2026.** Milestone 3 adds two opt-in review warnings to the factory. The packed comparison covers diagnostics, repairs, and counterexamples. Milestone 4 qualifies migrations and prepares a release.
+**Status on November 30, 2026.** Milestone 3 adds two opt-in review warnings to the factory. The packed comparison covers diagnostics, repairs, and counterexamples. Milestone 4 aligns the two typed presets with typescript-eslint and prepares the first v2 release candidate.
 
 ## 0. Establish the baseline · complete
 
@@ -45,18 +45,10 @@
 
 **Verified on November 30, 2026.** On eight TypeScript files, recommended reported two errors. The overlay retained both and added five warnings. Runtime checks exposed three defective narrowing assertions and two lint-clean workarounds. The typed rule also flagged a sound adapter. Native scope exceptions, the syntax-only subset, agent output, and warning exit codes passed in packed consumers. Agent repair performance remains an open research question. [Results, alternatives, and reproduction](docs/decisions/0009-ai-overlay-trial.md).
 
-## 4. Qualify migration and prepare a release
+## 4. Match the upstream typed presets and prepare the release candidate
 
-**Depends on** qualified presets and a recorded disposition for the overlay trial. Run the TypeScript library, frontend/test, and reference-workspace migration cases from the predecessor review. Map v1 loader calls, JSON paths, levels, scopes, AI options, and helper mutations to the new API. Record intentional diagnostic differences and plugin gaps. Evaluate Playwright, Storybook, Testing Library, and SonarJS individually against the plugin admission decision.
+The maintainer selected typescript-eslint’s `recommended-type-checked` and `strict-type-checked` as the references for our two named presets. The release gate checks the complete active configurations and runs both engines on the same fixtures. No v1 migration work is planned. [Preset decision and evidence](docs/decisions/0010-upstream-preset-parity.md).
 
-Resolve package identity, supported engines, peer ranges, and license before distribution. Document installation, normal local/CI/editor commands, missing-backend remediation, and the compatibility matrix in US English. Build the tarball from a clean checkout, check its contents, and run both package-manager smoke tests against those exact bytes. Set up a pinned release gate and a separate upstream comparison job.
+The release gate packs the candidate once, verifies its inventory and checks its SHA-256 after fresh pnpm and npm consumer runs. It exercises static JSON, the factory, project references, scopes, editor diagnostics, and the optional AI overlay. A separate manually triggered workflow compares the current upstream presets with the pin. [Candidate notes and reproduction](CHANGELOG.md).
 
-**Exit evidence.** A maintainer can reproduce a release candidate and follow each migration guide on its fixture. The review identifies exactly which findings come from core, a selected domain, or the AI overlay. A release decision links passing jobs, measured regressions, and the changelog. Publication is a separate action.
-
-## Decisions still to make
-
-| Question | Evidence needed | Decision point |
-| --- | --- | --- |
-| Which platforms and tool versions will the first public release support? | Repeat the [qualified macOS tuples](docs/research/2026-11-30-project-references.md) on each additional platform claimed | Before release |
-| Do overlay findings improve actual agent repairs enough to promote a rule? | Repeated paired agent runs, independently reviewed repairs, and real-project counterexamples | Before any promotion |
-| Which v1 integrations justify their cost, and what name will ship? | Migration diffs, specialist plugin evidence, and maintainer choice of package identity | Before release |
+Publication is a separate maintainer decision. Future toolchain upgrades must repeat the reference comparison. Promoting an AI warning still requires paired agent repair evidence.

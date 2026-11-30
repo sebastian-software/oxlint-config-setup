@@ -1,5 +1,6 @@
 import type { OxlintConfig, OxlintOverride, RuleCategories } from "oxlint";
-import { aiRulesFor, rulesFor, type Domain, type Preset } from "./catalog.js";
+import { compatibilityFiles, compatibilityRules } from "./upstream.generated.js";
+import { aiRulesFor, rulesFor, type Domain, type LocalRules, type Preset } from "./catalog.js";
 import { ruleEditor, type RuleEditor } from "./rule-editor.js";
 
 export type { Domain, Preset, RuleId } from "./catalog.js";
@@ -46,6 +47,8 @@ export function createConfig(options: ConfigOptions = {}): OxlintConfig {
   if (typeof ai !== "boolean") throw new TypeError("ai must be a boolean");
 
   const rules = rulesFor(preset);
+  const compatibility: LocalRules | undefined = preset === "recommended" || preset === "strict"
+    ? { ...compatibilityRules } : undefined;
   if (ai) Object.assign(rules, aiRulesFor(preset, true));
   const editors = new Map<string, RuleEditor>();
   const scopedOverrides = scopes.map(({ id, files, use, ai: scopeAi }): OxlintOverride => {
@@ -75,7 +78,7 @@ export function createConfig(options: ConfigOptions = {}): OxlintConfig {
 
   if (customize) {
     const result = customize({
-      root: ruleEditor("root", rules, preset),
+      root: ruleEditor("root", rules, preset, undefined, compatibility),
       scope(id) {
         const editor = editors.get(id);
         if (!editor) throw new Error(`Unknown scope: ${id}`);
@@ -92,6 +95,10 @@ export function createConfig(options: ConfigOptions = {}): OxlintConfig {
     options: { typeAware: preset !== "syntax", typeCheck: false },
     rules,
   };
+  if (compatibility) {
+    const inherited = Object.fromEntries(Object.entries(compatibility).filter(([id]) => !Object.hasOwn(rules, id)));
+    scopedOverrides.unshift({ files: [...compatibilityFiles], rules: inherited });
+  }
   if (scopedOverrides.length || overrides.length) {
     config.overrides = [...scopedOverrides, ...structuredClone(overrides)];
   }

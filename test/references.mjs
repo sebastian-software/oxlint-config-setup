@@ -33,18 +33,19 @@ function diagnostic(file, id) {
 }
 
 function config(dir, options, extra = {}) {
-  const text = `import { createConfig } from "oxlint-config-setup-v2";
+  const text = `import { createConfig } from "oxlint-config-setup";
 export default { ...createConfig(${JSON.stringify(options)}), ...${JSON.stringify(extra)} };
 `;
   writeFileSync(join(dir, "oxlint.config.mts"), text);
 }
 
 function checkPresets(dir) {
-  let previous = {};
   for (const preset of [...levels, "syntax"]) {
     const ceiling = levels.indexOf(preset === "syntax" ? "recommended" : preset);
-    const active = cases.filter(([level, , , engine]) =>
+    const upstream = preset === "recommended" || preset === "strict";
+    const active = cases.filter(([level, , id, engine]) => (!upstream || !id.startsWith("eslint/")) &&
       levels.indexOf(level) <= ceiling && (preset !== "syntax" || engine === "syntax"));
+    if (preset === "strict") active.push(["strict", "orders.mts", "typescript/return-await", "typed", 7]);
     const expected = active.map(([, file, id]) => diagnostic(`${app}/${file}`, id));
     const lineByDiagnostic = new Map(active.map(([, file, id, , line]) =>
       [diagnostic(`${app}/${file}`, id), line]));
@@ -59,17 +60,13 @@ function checkPresets(dir) {
     const file = app + "/orders.mts";
     const factory = effective(dir, file);
     assert.equal(factory.options.typeAware, preset !== "syntax");
-    assert.deepEqual(Object.keys(factory.rules).sort(), active.map(([, , id]) => id.replace(/^eslint\//, "")).sort());
-    if (preset !== "syntax") {
-      for (const [id, value] of Object.entries(previous)) assert.deepEqual(factory.rules[id], value, id);
-      previous = factory.rules;
-    }
+    if (!upstream) assert.deepEqual(Object.keys(factory.rules).sort(), active.map(([, , id]) => id.replace(/^eslint\//, "")).sort());
 
     rmSync(join(dir, "oxlint.config.mts"));
-    const entry = "oxlint-config-setup-v2/" + preset + ".json";
+    const entry = "oxlint-config-setup/" + preset + ".json";
     const exported = run(dir, process.execPath, ["--input-type=module", "-e",
       `import data from "${entry}" with { type: "json" }; console.log(JSON.stringify(data));`]);
-    const installed = `./node_modules/oxlint-config-setup-v2/dist/${preset}.json`;
+    const installed = `./node_modules/oxlint-config-setup/dist/${preset}.json`;
     const packed = readFileSync(join(dir, installed), "utf8");
     assert.deepEqual(JSON.parse(exported), JSON.parse(packed));
     assert.equal(packed, readFileSync(new URL(`../dist/${preset}.json`, import.meta.url), "utf8"));
@@ -95,18 +92,23 @@ function checkScopes(dir) {
     diagnostic("scopes/service.cjs", "node/no-exports-assign"),
   ];
   config(dir, { preset: "recommended" });
-  checkLint(dir, [], ["scopes"]);
+  const jsBaseline = [
+    ["fixed.jest.test.js", "no-unsafe-call"], ["fixed.test.jsx", "no-unsafe-return"], ["fixed.test.jsx", "no-unsafe-call"],
+    ["service.jest.test.js", "no-unsafe-call"], ["service.jest.test.js", "no-unsafe-member-access"],
+    ["view.test.jsx", "no-unsafe-return"], ["view.test.jsx", "no-unsafe-call"], ["view.test.jsx", "no-unsafe-member-access"],
+  ].map(([file, rule]) => diagnostic("scopes/" + file, "typescript/" + rule));
+  checkLint(dir, jsBaseline, ["scopes"]);
   config(dir, { scopes });
-  checkLint(dir, [...core, diagnostic(view, "vitest/no-focused-tests")], ["scopes"]);
+  checkLint(dir, [...jsBaseline, ...core, diagnostic(view, "vitest/no-focused-tests")], ["scopes"]);
   config(dir, { preset: "strict", scopes });
   const strictView = cases.filter(([, file]) => file === "view.tsx")
     .map(([, file, id]) => diagnostic(`${app}/${file}`, id));
   checkLint(dir, strictView, [app + "/view.tsx"]);
   const overlap = { id: "special", use: "jest", files: [view] };
   config(dir, { scopes: [...scopes, overlap] });
-  checkLint(dir, [...core, diagnostic(view, "jest/no-focused-tests")], ["scopes"]);
+  checkLint(dir, [...jsBaseline, ...core, diagnostic(view, "jest/no-focused-tests")], ["scopes"]);
   config(dir, { scopes: [overlap, ...scopes] });
-  checkLint(dir, [...core, diagnostic(view, "vitest/no-focused-tests")], ["scopes"]);
+  checkLint(dir, [...jsBaseline, ...core, diagnostic(view, "vitest/no-focused-tests")], ["scopes"]);
   checkLint(dir, [], ["--fix", "scopes/service.cjs"]);
   assert.match(readFileSync(join(dir, "scopes/service.cjs"), "utf8"), /module\.exports/);
 }

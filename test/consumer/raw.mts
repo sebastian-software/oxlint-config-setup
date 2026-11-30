@@ -1,11 +1,11 @@
 import { defineConfig } from "oxlint";
-import { createConfig } from "oxlint-config-setup-v2";
+import { createConfig } from "oxlint-config-setup";
 
 export default defineConfig({
   extends: [createConfig()],
   rules: { "typescript/no-floating-promises": ["warn", { ignoreVoid: false }] },
   overrides: [
-    { files: ["**/*.test.{ts,tsx}"], rules: { "eslint/no-debugger": "off" } },
-    { files: ["**/*.tsx"], rules: { "eslint/no-debugger": "error" } },
+    { files: ["**/*.test.{ts,tsx}"], rules: { "typescript/no-explicit-any": "off" } },
+    { files: ["**/*.tsx"], rules: { "typescript/no-explicit-any": "error" } },
   ],
 });

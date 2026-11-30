@@ -1,5 +1,5 @@
 import type { AllowWarnDeny } from "oxlint";
-import { catalog, type Domain, type LocalRules, type Preset, type RuleId, type RuleValues } from "./catalog.js";
+import { catalog, domainFor, needsTypes, type Domain, type LocalRules, type Preset, type RuleId, type RuleValues } from "./catalog.js";
 
 type FloatingPromises = "typescript/no-floating-promises";
 type PromiseOptions = Extract<RuleValues[FloatingPromises], [AllowWarnDeny, unknown]>[1];
@@ -10,21 +10,21 @@ export interface RuleEditor {
   patchOptions(id: FloatingPromises, changes: PromiseOptions): void;
 }
 
-export function ruleEditor(target: string, rules: LocalRules, preset: Preset, domain?: Domain): RuleEditor {
+export function ruleEditor(target: string, rules: LocalRules, preset: Preset, domain?: Domain, compatibility?: LocalRules): RuleEditor {
   function checkId(id: RuleId) {
     if (!Object.hasOwn(catalog, id)) throw new Error(`Unknown catalog rule: ${id}`);
-    const entry = catalog[id];
-    if ("domain" in entry && entry.domain !== domain) {
-      throw new Error(`Rule ${id} requires a ${entry.domain} scope`);
+    const owner = domainFor(id);
+    if (owner && owner !== domain) {
+      throw new Error(`Rule ${id} requires a ${owner} scope`);
     }
-    if (preset === "syntax" && entry.engine === "typed") {
+    if (preset === "syntax" && needsTypes(id)) {
       throw new Error(`Rule ${id} requires a type-aware preset`);
     }
   }
 
   function localValue<Id extends RuleId>(id: Id) {
     checkId(id);
-    const value = rules[id];
+    const value = rules[id] ?? compatibility?.[id];
     if (value === undefined) throw new Error(`Rule ${id} is not set in ${target}`);
     return value;
   }
@@ -37,7 +37,7 @@ export function ruleEditor(target: string, rules: LocalRules, preset: Preset, do
     severity(id, value) {
       const current = localValue(id);
       if (Array.isArray(current)) current[0] = value;
-      else Object.assign(rules, { [id]: value });
+      else Object.assign(rules[id] === undefined && compatibility ? compatibility : rules, { [id]: value });
     },
     patchOptions(id, changes) {
       if (id !== "typescript/no-floating-promises") throw new Error(`Rule ${id} has no editable options`);

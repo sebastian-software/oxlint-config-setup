@@ -2,6 +2,7 @@
 
 - **Status** Accepted
 - **Owner** Project maintainer
+- **2026-11-30 amendment** ADR 0010 replaces the cumulative tier and filtered syntax definitions. The factory still produces all four JSON presets. [Preset parity](0010-upstream-preset-parity.md).
 - **Last reviewed** 2026-11-30
 - **Revisit when** A packed consumer cannot load both representations, or measured startup cost makes runtime composition impractical.
 

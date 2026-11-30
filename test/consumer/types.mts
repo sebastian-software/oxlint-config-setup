@@ -1,4 +1,4 @@
-import { createConfig } from "oxlint-config-setup-v2";
+import { createConfig } from "oxlint-config-setup";
 import type { OxlintConfig } from "oxlint";
 
 export const config: OxlintConfig = createConfig({

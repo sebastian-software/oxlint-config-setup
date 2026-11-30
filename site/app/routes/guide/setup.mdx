@@ -5,7 +5,7 @@ description: Build the v2 tarball, select an Oxlint preset, and scope an excepti
 
 # Set up Oxlint Config Setup
 
-The v2 preview installs from a local tarball. You need Node.js 24.11 or a later tested Node 24 or 26 version, plus pnpm 11. The package name for this preview is `oxlint-config-setup-v2`.
+The 2.0.0 release candidate installs from a local tarball. You need Node.js 24.11 or a later tested Node 24 or 26 version, plus pnpm 11. The package name is `oxlint-config-setup`.
 
 ## Build the package
 
@@ -13,26 +13,26 @@ In the v2 repository, run the packed-consumer tests. They build the package and 
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm test
+pnpm run release:check
 ```
 
 In your own project, replace the path below with the path to your copy. Add `-w` to install at a pnpm workspace root.
 
 ```sh
-pnpm add -D /path/to/oxlint-config-setup-v2-0.0.2.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+pnpm add -D /path/to/oxlint-config-setup-2.0.0-rc.1.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
 
 ## Choose a preset
 
-Create `oxlint.config.mts` at the project root. With no arguments the factory selects `recommended`. This example picks `strict` and allows a debugger only in test files.
+Create `oxlint.config.mts` at the project root. With no arguments the factory selects `recommended`. It follows typescript-eslint 8.74.0’s `recommended-type-checked` preset. The `strict` preset follows `strict-type-checked`, including its option changes. This example picks `strict` and allows explicit `any` in test files.
 
 ```ts
-import { createConfig } from "oxlint-config-setup-v2";
+import { createConfig } from "oxlint-config-setup";
 
 export default createConfig({
   preset: "strict",
   overrides: [
-    { files: ["**/*.test.ts"], rules: { "eslint/no-debugger": "off" } },
+    { files: ["**/*.test.ts"], rules: { "typescript/no-explicit-any": "off" } },
   ],
 });
 ```
@@ -45,7 +45,7 @@ A JSON consumer can extend the installed preset by a path relative to its own `.
 
 ```json
 {
-  "extends": ["./node_modules/oxlint-config-setup-v2/dist/syntax.json"]
+  "extends": ["./node_modules/oxlint-config-setup/dist/syntax.json"]
 }
 ```
 
@@ -56,7 +56,7 @@ The other static filenames are `essential.json`, `recommended.json`, and `strict
 Set `ai: true` in the factory to add warning-level checks for narrowing assertions and blanket lint suppressions. The syntax preset can run the suppression check without `tsrs`. To enable the overlay only for selected files, set `ai: true` on their named scope.
 
 ```ts
-import { createConfig } from "oxlint-config-setup-v2";
+import { createConfig } from "oxlint-config-setup";
 
 export default createConfig({ preset: "recommended", ai: true });
 ```

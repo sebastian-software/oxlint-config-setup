@@ -10,9 +10,10 @@ An accepted record guides implementation. A proposed record has a named question
 | [0004](0004-agent-overlay.md) | Accepted | Offer an opt-in, evaluated agent overlay | A candidate earns promotion or a measured counterexample changes the policy |
 | [0005](0005-rule-ownership-and-upgrades.md) | Accepted | Assign one owner per diagnostic and version the policy | Catalog, stability, or duplicate-ownership change |
 | [0006](0006-rust-type-aware-execution.md) | Accepted | Use `tsrs` as the sole backend for type-aware lint | Compiler target change or a reproducible compatibility gap |
-| [0007](0007-core-rule-tiers.md) | Accepted | Select cumulative core rules using typescript-eslint 8.74.0 as a reference | Upstream membership, stability, or consumer behavior changes |
+| [0007](0007-core-rule-tiers.md) | Superseded by [0010](0010-upstream-preset-parity.md) | Select cumulative core rules using typescript-eslint 8.74.0 as a reference | Upstream membership, stability, or consumer behavior changes |
 | [0008](0008-domain-scopes.md) | Accepted | Assign framework rules and overlapping test files to explicit scopes | A new shared diagnostic or an Oxlint override change |
 | [0009](0009-ai-overlay-trial.md) | Accepted for trial | Warn on narrowing assertions and blanket lint suppressions | New repair evidence, counterexamples, or changed backend behavior |
+| [0010](0010-upstream-preset-parity.md) | Accepted | Mirror the upstream type-checked presets | A reference or native toolchain update |
 
 ## Maintaining a record
 

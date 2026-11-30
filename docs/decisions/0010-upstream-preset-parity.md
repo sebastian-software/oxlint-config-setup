@@ -1,0 +1,42 @@
+# 0010 — Mirror the two type-checked typescript-eslint presets
+
+- **Status** Accepted on November 30, 2026
+- **Owner** Project maintainer
+- **Replaces** The curated recommended and strict tiers in [ADR 0007](0007-core-rule-tiers.md)
+- **Revisit when** Either linter, its compiler, or the upstream reference changes, or a consumer reports a diagnostic mismatch.
+
+## Decision
+
+Use the published flat configs in `@typescript-eslint/eslint-plugin@8.74.0` as the source of truth. Our default `recommended` follows `recommended-type-checked`. Our `strict` follows `strict-type-checked`. In particular, strict inherits upstream changes to `ban-ts-comment`, `restrict-plus-operands`, and `restrict-template-expressions` and sets `return-await` to `error-handling-correctness-only`. Essential and syntax keep their existing five-rule policies. AI and framework rules require explicit opt-in. [Upstream preset guide](https://typescript-eslint.io/users/configs/), [pinned recommended](https://github.com/typescript-eslint/typescript-eslint/blob/v8.74.0/packages/eslint-plugin/src/configs/flat/recommended-type-checked.ts), [pinned strict](https://github.com/typescript-eslint/typescript-eslint/blob/v8.74.0/packages/eslint-plugin/src/configs/flat/strict-type-checked.ts).
+
+| Local preset | Enabled in the final rule block | Additional rules on TS, TSX, MTS, and CTS | Total on TypeScript |
+| --- | ---: | ---: | ---: |
+| recommended | 43 | 4 | 47 |
+| strict | 71 | 4 | 75 |
+
+The four file-specific core rules are `no-var`, `prefer-const`, `prefer-rest-params`, and `prefer-spread`. Preserve the reference file globs and represent supported core disables explicitly. Three disabled core IDs have no native entry on the pin (`no-dupe-args`, `no-new-symbol`, and `no-return-await`). All Oxlint categories start disabled. Consumers can add their own root policy and later matching overrides. [Generator](../../scripts/sync-upstream.mjs), [generated settings](../../src/upstream.generated.ts).
+
+## Native rule ownership
+
+Three TypeScript extensions use an Oxlint core ID in recommended. Strict adds a fourth. Each has a behavioral probe in the parity fixture.
+
+| Upstream extension | Oxlint owner | Probe |
+| --- | --- | --- |
+| no-array-constructor | eslint/no-array-constructor | Empty array construction |
+| no-unused-expressions | eslint/no-unused-expressions | Standalone type assertion |
+| no-unused-vars | eslint/no-unused-vars | Unused underscored parameter and value used only in a type query |
+| no-useless-constructor | eslint/no-useless-constructor | Redundant forwarding constructor and a valid TS parameter property |
+
+For unused variables, configure `args: "after-used"`, `caughtErrors: "all"`, `vars: "all"`, and `reportVarsOnlyUsedAsTypes: true`. Providing an options object also removes Oxlint’s implicit underscore exemptions. Keeping all native defaults would miss real upstream findings. Nursery status is an accepted cost for enabled upstream rules. Pinning the reference prevents an upstream release from silently changing the public policy. [Native unused-variable options](https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-unused-vars.html), [reference rule](https://typescript-eslint.io/rules/no-unused-vars/).
+
+## Evidence and limits
+
+The release gate reads both upstream flat configs and inspects Oxlint’s resolved roots and override blocks. It compares all enabled IDs, severities, and options after translating the native owners. ESLint 10.15.0 uses the plugin’s supported TypeScript 6.0.3 compiler for the reference run. Oxlint uses the Rust TS7 backend. ESLint and its plugin are development dependencies. [Differential test](../../test/parity.mjs).
+
+On eight files the engines agreed on all 17 recommended and 23 strict findings by file, line, normalized rule ID, and severity. The fixtures cover all four TS extensions, a JavaScript control, a clean repair, strict option changes, and all four inherited file-specific checks. The independent project-reference workspace produced 5 essential, 9 recommended, 14 strict, and 5 syntax findings through both package entries. The eight-file AI trial retained two baseline errors and added five opt-in warnings. [Parity fixtures](../../test/parity), [project-reference test](../../test/references.mjs), [AI trial](0009-ai-overlay-trial.md).
+
+Parity covers preset configuration. The diagnostic comparison samples real programs. Compiler inference, messages, suggestions, source spans, and autofixes can differ between implementations. Add reported counterexamples to the fixture and record any remaining difference here.
+
+## Release decision
+
+Prepare `oxlint-config-setup@2.0.0-rc.1` under the project’s existing npm name and MIT license. Keep both qualified Oxlint versions and the exact Rust backend as peers. Use the pinned job for candidate qualification and the separate upstream job to review changes before adopting them. Publication requires a maintainer release decision. [Candidate notes](../../CHANGELOG.md), [pinned gate](../../.github/workflows/release-check.yml), [upstream comparison](../../.github/workflows/upstream.yml).

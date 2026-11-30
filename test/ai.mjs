@@ -14,7 +14,7 @@ const casts = ["service.ts", "library.ts", "ui.test.ts", "adapter.ts"].map(name 
 const broadDisable = finding("suppressions.ts", blanket);
 
 function configure(dir, options, extra = "") {
-  writeFileSync(join(dir, "oxlint.config.mts"), `import { createConfig } from "oxlint-config-setup-v2";
+  writeFileSync(join(dir, "oxlint.config.mts"), `import { createConfig } from "oxlint-config-setup";
 const config = createConfig(${JSON.stringify(options)});
 export default { ...config, ${extra} };
 `);
@@ -93,7 +93,7 @@ export function checkAi(dir, preset) {
     }
     console.log("AI trial wall time (ms):", JSON.stringify(samples));
   }
-  const inventory = readFileSync(join(dir, "node_modules/oxlint-config-setup-v2/dist/ai-policy.md"), "utf8");
+  const inventory = readFileSync(join(dir, "node_modules/oxlint-config-setup/dist/ai-policy.md"), "utf8");
   assert.ok(inventory.includes("| syntax | Excluded (requires types) | warn |"));
   console.log("AI trial passed: 2 baseline errors, 5 additional warnings, runtime repairs and counterexamples verified");
 }

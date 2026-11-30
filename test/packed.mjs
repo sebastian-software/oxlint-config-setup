@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLint, effective, run } from "./cli.mjs";
+import { checkParity } from "./parity.mjs";
 import { checkAi } from "./ai.mjs";
 import { checkReferences } from "./references.mjs";
 
@@ -14,18 +15,18 @@ const pm = process.argv[2] ?? "pnpm";
 const oxlintVersion = process.argv[3] ?? manifest.devDependencies.oxlint;
 assert.ok(["pnpm", "npm"].includes(pm), "Expected pnpm or npm");
 const artifacts = join(root, "artifacts");
-const tarball = join(artifacts, `${manifest.name}-${manifest.version}.tgz`);
+const tarball = process.argv[4] ? resolve(process.argv[4]) : join(artifacts, `${manifest.name}-${manifest.version}.tgz`);
 const scratch = mkdtempSync(join(tmpdir(), "oxlint-packed-"));
 const sourcePaths = ["src/service.ts", "src/service.test.ts", "src/view.test.tsx"];
 const clean = "src/repaired.ts";
-const debuggerRule = "eslint(no-debugger)";
+const anyRule = "typescript(no-explicit-any)";
 const promiseRule = "typescript(no-floating-promises)";
 
 function install(dir) {
   run(dir, pm, ["install", "--ignore-scripts", ...(pm === "npm" ? ["--no-audit", "--no-fund"] : [])]);
 }
 
-function testConsumer(preset) {
+async function testConsumer(preset) {
   const typed = preset === "recommended";
   const dir = join(scratch, preset);
   mkdirSync(join(dir, "src"), { recursive: true });
@@ -36,7 +37,7 @@ function testConsumer(preset) {
   assert.equal(existsSync(join(dir, "node_modules/tsrs")), typed);
   assert.equal(existsSync(join(dir, "node_modules/oxlint-tsgolint")), false);
   for (const file of sourcePaths) {
-    writeFileSync(join(dir, file), "declare function save(): Promise<void>;\ndebugger;\nsave();\nvoid save();\n");
+    writeFileSync(join(dir, file), "declare function save(): Promise<void>;\nexport type Boundary = any;\nsave();\nvoid save();\n");
   }
   writeFileSync(join(dir, clean), "declare function save(): Promise<void>;\nexport async function persist() { await save(); }\n");
   if (typed) {
@@ -46,7 +47,7 @@ function testConsumer(preset) {
     }));
   }
   const expected = sourcePaths.flatMap(path => [
-    `${path} ${debuggerRule} error`, ...(typed ? [`${path} ${promiseRule} error`] : []),
+    `${path} ${anyRule} error`, ...(typed ? [`${path} ${promiseRule} error`] : []),
   ]);
   const json = join(dir, ".oxlintrc.json");
   const mts = join(dir, "oxlint.config.mts");
@@ -69,14 +70,14 @@ function testConsumer(preset) {
     assert.match(missing, /Failed to find type-aware linter/);
   } else {
     cpSync(join(fixtures, "exception.mts"), mts);
-    const exception = "src/service.test.ts " + debuggerRule + " error";
+    const exception = "src/service.test.ts " + anyRule + " error";
     checkLint(dir, expected.filter(row => row !== exception), [...sourcePaths, clean]);
 
     cpSync(join(fixtures, "api.mjs"), join(dir, "api.mjs"));
     run(dir, process.execPath, ["api.mjs"]);
     cpSync(join(fixtures, "types.mts"), join(dir, "types.mts"));
     const customized = sourcePaths.flatMap(path => [
-      ...(path.endsWith(".test.ts") ? [] : [`${path} ${debuggerRule} error`]),
+      ...(path.endsWith(".test.ts") ? [] : [`${path} ${anyRule} error`]),
       `${path} ${promiseRule} warning`, `${path} ${promiseRule} warning`,
     ]);
     for (const config of ["scoped.mts", "raw.mts"]) {
@@ -86,14 +87,15 @@ function testConsumer(preset) {
     }
   }
   checkAi(dir, preset);
+  if (typed) await checkParity(dir);
   console.log(`${pm} / Oxlint ${oxlintVersion}: ${preset} passed (factory and JSON)`);
 }
 
 mkdirSync(artifacts, { recursive: true });
-run(root, "pnpm", ["pack", "--pack-destination", artifacts]);
+if (!process.argv[4]) run(root, "pnpm", ["pack", "--pack-destination", artifacts]);
 // Compare the packaged JSON with a second build in the producer.
 run(root, "pnpm", ["run", "build"]);
-for (const preset of ["recommended", "syntax"]) testConsumer(preset);
+for (const preset of ["recommended", "syntax"]) await testConsumer(preset);
 const workspace = join(scratch, "workspace");
 cpSync(join(root, "test/references"), workspace, { recursive: true });
 const workspaceManifest = JSON.parse(readFileSync(join(workspace, "package.json"), "utf8"));

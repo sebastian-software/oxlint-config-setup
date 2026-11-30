@@ -1,18 +1,28 @@
 import assert from "node:assert/strict";
-import { createConfig } from "oxlint-config-setup-v2";
+import { createConfig } from "oxlint-config-setup";
 
 const promise = "typescript/no-floating-promises";
 const original = createConfig();
 const config = createConfig();
-config.rules[promise][1].ignoreVoid = false;
+config.rules["eslint/no-unused-vars"][1].vars = "local";
 config.categories.correctness = "error";
 config.plugins.pop();
 assert.deepEqual(createConfig(), original);
 
+const compat = createConfig({ customize({ root }) {
+  root.severity("eslint/prefer-const", "warn");
+  root.set("eslint/no-dupe-keys", "error");
+} });
+assert.equal(compat.rules["eslint/no-dupe-keys"], "error");
+assert.equal(compat.overrides[0].rules["eslint/no-dupe-keys"], undefined);
+assert.equal(compat.overrides[0].rules["eslint/prefer-const"], "warn");
+assert.ok(!("eslint/prefer-const" in compat.rules));
+assert.deepEqual(createConfig(), original);
+
 const shared = { files: ["**/*.ts"], rules: { [promise]: ["warn", { ignoreVoid: false }] } };
 const customized = createConfig({ overrides: [shared] });
-customized.overrides[0].files.pop();
-customized.overrides[0].rules[promise][1].ignoreVoid = true;
+customized.overrides.at(-1).files.pop();
+customized.overrides.at(-1).rules[promise][1].ignoreVoid = true;
 assert.deepEqual(shared.files, ["**/*.ts"]);
 assert.equal(shared.rules[promise][1].ignoreVoid, false);
 
@@ -22,7 +32,7 @@ const patched = createConfig({
     root.severity(promise, "warn");
   },
 });
-assert.deepEqual(patched.rules[promise], ["warn", { ignoreVoid: true, checkThenables: true }]);
+assert.deepEqual(patched.rules[promise], ["warn", { checkThenables: true }]);
 assert.throws(() => createConfig({ preset: "typo" }), /Unknown preset/);
 assert.throws(() => createConfig({ presets: "syntax" }), /Unknown config option/);
 assert.throws(() => createConfig({ customize({ scope }) { scope("typo"); } }), /Unknown scope/);
@@ -44,7 +54,7 @@ const tests = createConfig({
   scopes: [{ ...unit, use: "vitest" }],
   customize({ scope }) { scope("unit").severity("vitest/no-focused-tests", "warn"); },
 });
-assert.equal(tests.overrides[0].rules["vitest/no-focused-tests"], "warn");
+assert.equal(tests.overrides.at(-1).rules["vitest/no-focused-tests"], "warn");
 
 for (const preset of ["essential", "recommended", "strict", "syntax"]) {
   const options = { preset };

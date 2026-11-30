@@ -8,9 +8,9 @@ import { performance } from "node:perf_hooks";
 export function measureWorkspace(dir) {
   assert.equal(process.platform, "darwin", "Reference measurements use macOS /usr/bin/time -l");
   const preset = "recommended";
-  writeFileSync(join(dir, "measure.mts"), `import { createConfig } from "oxlint-config-setup-v2"; export default createConfig();`);
+  writeFileSync(join(dir, "measure.mts"), `import { createConfig } from "oxlint-config-setup"; export default createConfig();`);
   writeFileSync(join(dir, "measure.json"), JSON.stringify({
-    extends: [`./node_modules/oxlint-config-setup-v2/dist/${preset}.json`],
+    extends: [`./node_modules/oxlint-config-setup/dist/${preset}.json`],
   }));
   for (const entry of ["startup", "measure.mts", "measure.json"]) {
     const startup = entry === "startup";
@@ -25,7 +25,7 @@ export function measureWorkspace(dir) {
       const ms = performance.now() - start;
       if (result.error) throw result.error;
       assert.equal(result.status, startup ? 0 : 1, result.stderr);
-      if (!startup) assert.equal(JSON.parse(result.stdout).diagnostics.length, 11);
+      if (!startup) assert.equal(JSON.parse(result.stdout).diagnostics.length, 9);
       const bytes = Number(/(\d+)\s+maximum resident set size/.exec(result.stderr)[1]);
       samples.push({ ms: Math.round(ms), mib: Math.round(bytes / 2 ** 20) });
     }

@@ -1,7 +1,8 @@
 # 0007 — Curate three cumulative TypeScript rule tiers
 
-- **Status** Accepted
+- **Status** Superseded by [0010](0010-upstream-preset-parity.md)
 - **Owner** Project maintainer
+- **2026-11-30 amendment** The five-rule essential and syntax policies remain available. ADR 0010 replaces the recommended and strict selections. [Preset parity](0010-upstream-preset-parity.md).
 - **Last reviewed** 2026-11-30
 - **Revisit when** A pinned rule changes category or behavior, typescript-eslint revises its corresponding preset, or a supported consumer supplies a false positive with a reproducible fixture.
 
