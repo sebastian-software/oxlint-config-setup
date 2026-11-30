@@ -40,3 +40,5 @@ Parity covers preset configuration. The diagnostic comparison samples real progr
 ## Release decision
 
 Prepare `oxlint-config-setup@2.0.0-rc.1` under the project’s existing npm name and MIT license. Keep both qualified Oxlint versions and the exact Rust backend as peers. Use the pinned job for candidate qualification and the separate upstream job to review changes before adopting them. Publication requires a maintainer release decision. [Candidate notes](../../CHANGELOG.md), [pinned gate](../../.github/workflows/release-check.yml), [upstream comparison](../../.github/workflows/upstream.yml).
+
+The pinned gate passed on Ubuntu x64 with Node 24.22.3 and on macOS arm64. Each runner installed the same archive with both package managers. The macOS archive has SHA-256 `c0c12b34c7c018d26a73e95b9a3c049ddb1679730ebe70e1030e463fe8499960`. Changing only its gzip OS byte from 19 (macOS) to 3 (Unix) reproduces the Linux archive’s SHA-256, `85e2e7d23bdacbb48101bb7f2429fcd9f878719dca3f49cb4f3f752cf5c03275`. The two builds therefore contain identical package contents. [Passing release gate](https://github.com/sebastian-software/oxlint-config-setup/actions/runs/46511780928).
