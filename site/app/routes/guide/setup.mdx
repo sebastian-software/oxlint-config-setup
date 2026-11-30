@@ -7,19 +7,23 @@ description: Install Oxlint Config Setup from npm and check a TypeScript file fo
 
 ## Install from npm
 
-Use Node.js 24.11 or later in the 24.x line, or Node.js 26.x. From your project's directory (the one with `package.json`), install the preset, Oxlint, and the `tsrs` backend as development dependencies. The commands below use the versions tested together for [Oxlint Config Setup 0.3.0](https://www.npmjs.com/package/oxlint-config-setup/v/0.3.0).
+Use Node.js 24.11 or later in the 24.x line, or Node.js 26.x. From your project's directory (the one with `package.json`), install the preset, Oxlint, and the `tsrs` backend as development dependencies. The commands pin the versions tested together. [Package on npm](https://www.npmjs.com/package/oxlint-config-setup).
+
+{/* x-release-please-start-version */}
 
 Using npm
 
 ```sh
-npm install -D --save-exact oxlint-config-setup@0.3.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+npm install -D --save-exact oxlint-config-setup@0.4.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
 
 Using pnpm 11 (add `-w` at a workspace root)
 
 ```sh
-pnpm add -D -E oxlint-config-setup@0.3.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+pnpm add -D -E oxlint-config-setup@0.4.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
+
+{/* x-release-please-end */}
 
 ## Configure Oxlint
 
@@ -65,7 +69,7 @@ You should see one `typescript/no-floating-promises` error. Change the line insi
 
 ## Edit rules after creation
 
-The next release adds helpers that edit the config in place. This example allows explicit `any` in test files. Production files keep the preset's rule.
+Create the config, call a rule helper, then export the same object. This example allows explicit `any` in test files. Production files keep the preset's rule.
 
 ```ts
 import { createConfig, disableRule } from "oxlint-config-setup";
@@ -80,31 +84,34 @@ Use `{ files: ["src/legacy/**/*.ts"] }` to target your own file patterns. For mo
 
 ## Customize a preset
 
-With the `0.3.0` package installed above, this `oxlint.config.mts` uses typescript-eslint’s `strict-type-checked` rules and allows explicit `any` in test files.
+The `strict` preset follows typescript-eslint’s `strict-type-checked` rules. To report a discarded promise as a warning even when the caller uses `void`, configure the rule and then change its severity.
 
 ```ts
-import { createConfig } from "oxlint-config-setup";
+import { configureRule, createConfig, setRuleSeverity } from "oxlint-config-setup";
 
-export default createConfig({
-  preset: "strict",
-  scopes: [{ id: "tests", files: ["**/*.test.ts"] }],
-  customize({ scope }) {
-    scope("tests").set("typescript/no-explicit-any", "off");
-  },
-});
+const config = createConfig({ preset: "strict" });
+const rule = "typescript/no-floating-promises";
+configureRule(config, rule, [{ ignoreVoid: false }]);
+setRuleSeverity(config, rule, "warn");
+
+export default config;
 ```
 
 ## Use syntax-only lint
 
 If you want syntax checks alone, install just the preset package and Oxlint in your project.
 
+{/* x-release-please-start-version */}
+
 ```sh
-npm install -D --save-exact oxlint-config-setup@0.3.0 oxlint@1.95.0
+npm install -D --save-exact oxlint-config-setup@0.4.0 oxlint@1.95.0
 ```
 
 ```sh
-pnpm add -D -E oxlint-config-setup@0.3.0 oxlint@1.95.0
+pnpm add -D -E oxlint-config-setup@0.4.0 oxlint@1.95.0
 ```
+
+{/* x-release-please-end */}
 
 Use `.oxlintrc.json` as your root lint config. The preset path is relative to that file. This setup works without `tsrs` or a `tsconfig.json`.
 

@@ -25,7 +25,25 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir site install --frozen-lockfile
       - run: pnpm run site:build
+      - name: Test the setup guide against the release candidate
+        if: startsWith(github.head_ref, 'release-please--')
+        run: |
+          version=$(node -p "require('./package.json').version")
+          pnpm pack --pack-destination "$RUNNER_TEMP"
+          node test/setup-guide.mjs "$RUNNER_TEMP/oxlint-config-setup-$version.tgz"
+      - name: Wait for the documented version on npm before deployment
+        if: github.ref == 'refs/heads/main'
+        timeout-minutes: 20
+        run: |
+          version=$(node -p "require('./package.json').version")
+          until curl --fail --silent --show-error --retry 3 --max-time 30 \
+            -H 'Cache-Control: no-cache' https://registry.npmjs.org/oxlint-config-setup |
+            jq -e --arg version "$version" '.versions[$version] != null' > /dev/null; do
+            echo "Waiting for oxlint-config-setup@$version on npm"
+            sleep 30
+          done
       - name: Test the setup guide against the public npm registry
+        if: ${{ !startsWith(github.head_ref, 'release-please--') }}
         run: node test/setup-guide.mjs
         env:
           npm_config_registry: https://registry.npmjs.org/

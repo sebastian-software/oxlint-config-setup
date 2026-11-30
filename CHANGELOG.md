@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/sebastian-software/oxlint-config-setup/compare/oxlint-config-setup-v0.3.0...oxlint-config-setup-v0.4.0) (2026-11-30)
+
+
+### Features
+
+* edit a finished Oxlint config with rule helpers ([7d38067](https://github.com/sebastian-software/oxlint-config-setup/commit/7d3806748ade23b779e3c9fdcdead144037dc403))
+
 ## 0.3.0 (2026-11-30)
 
 

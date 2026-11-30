@@ -6,6 +6,7 @@
     ".": {
       "component": "oxlint-config-setup",
       "changelog-path": "CHANGELOG.md",
+      "extra-files": ["README.md", "site/app/routes/guide/setup.mdx"],
       "initial-version": "0.3.0"
     }
   },
