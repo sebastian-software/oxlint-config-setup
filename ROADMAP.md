@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Status on November 30, 2026.** Discovery is complete for the initial design. Production implementation begins with Milestone 1. The first useful deliverable is a packed preset that catches one real TypeScript defect, accepts its repair, and lets a consumer change policy for one file group.
+**Status on November 30, 2026.** Milestone 1 ships a local tarball with a typed factory, two generated presets, and file-scoped exceptions. Milestone 2 is next.
 
 ## 0. Establish the baseline · complete
 
@@ -8,7 +8,7 @@
 - Verified syntax-only and Rust-backed typed lint, a candidate overlay, compiler diagnostics, and override precedence in [two isolated consumers](docs/research/2026-11-30-oxlint.md).
 - Recorded [architecture decisions](docs/decisions/README.md) and a [protocol for measuring agent outcomes](docs/research/2026-11-30-agent-policy.md).
 
-## 1. Deliver a factory-to-consumer slice · next
+## 1. Deliver a factory-to-consumer slice · complete
 
 **Depends on** the factory and execution decisions. Implement in this repository as a single TypeScript package. Use a private package identity for packed-consumer tests until the release name is settled.
 
@@ -19,7 +19,9 @@
 
 **Exit evidence.** A clean install can load each entry point. Recommended reports the dropped promise, syntax runs without a backend, and the repaired file passes. A scoped exception changes exactly one intended path. A second factory call returns independent values. Rebuilding the same preset yields identical JSON bytes.
 
-## 2. Qualify presets, scopes, and TypeScript execution
+**Verified on macOS arm64 with Node 24.22.3.** Fresh npm and pnpm consumers installed the tarball. The recommended preset caught a dropped promise with the pinned Rust backend, tsrs 7.1.0-beta.tsrs6. The development lock uses Oxlint 1.95.0, which meets pnpm 11’s default release-age policy on the test date. The same packed API also ran with Oxlint 1.96.0. The syntax preset ran with Oxlint alone. A file-specific exception removed one debugger diagnostic and preserved the promise finding in the same file. The factory and JSON entry points produced the same effective config. [Executable checks](test/packed.mjs), [accepted customization contract](docs/decisions/0003-customization.md).
+
+## 2. Qualify presets, scopes, and TypeScript execution · next
 
 **Depends on** the packed slice. Expand the catalog into essential, recommended, and strict. Curate by defect class. Start with promise handling, unsafe async callbacks, suppression comments, duplicate declarations or keys, and focused tests. Incrementally qualify React/JSX accessibility, Node, Vitest, and Jest on explicit file scopes. Give every entry a valid and invalid fixture and an upstream rule link. Use the same behavior tests for the static presets and their equivalent factory inputs.
 
@@ -51,7 +53,6 @@ Resolve package identity, supported engines, peer ranges, and license before dis
 
 | Question | Evidence needed | Decision point |
 | --- | --- | --- |
-| Which helper operations and option types belong in the public API? | Typed consumer examples and real overlapping-scope behavior | End of Milestone 1 |
 | Which Node, Oxlint, and `tsrs` versions will the first release support? | Packed consumer, project-reference, editor, and platform matrix on each claimed tuple | End of Milestone 2 |
 | Which AI rules earn a place, and at which severity? | Measured repairs, counterexamples, and adoption cost by rule | End of Milestone 3 |
 | Which v1 integrations justify their cost, and what name will ship? | Migration diffs, specialist plugin evidence, and maintainer choice of package identity | Before release |

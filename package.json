@@ -1,0 +1,37 @@
+{
+  "name": "oxlint-config-setup-v2",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Curated, configurable Oxlint presets for TypeScript projects.",
+  "packageManager": "pnpm@11.25.0",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./recommended.json": "./dist/recommended.json",
+    "./syntax.json": "./dist/syntax.json"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.json && node scripts/generate-presets.mjs",
+    "prepack": "pnpm run build",
+    "test": "node test/packed.mjs"
+  },
+  "peerDependencies": {
+    "oxlint": "1.95.0 || 1.96.0",
+    "tsrs": "7.1.0-beta.tsrs6"
+  },
+  "peerDependenciesMeta": {
+    "tsrs": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "oxlint": "1.95.0",
+    "tsrs": "7.1.0-beta.tsrs6"
+  }
+}

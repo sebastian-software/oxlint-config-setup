@@ -1,33 +1,30 @@
 # 0003 — Make the target of each rule edit explicit
 
-- **Status** Proposed
+- **Status** Accepted
 - **Owner** Project maintainer
 - **Last reviewed** 2026-11-30
-- **Revisit when** A mixed-workspace prototype can demonstrate the API against overlapping scopes and a packed consumer.
+- **Revisit when** A new catalog rule needs multiple option positions or nested object patches, or a framework domain introduces a default file scope.
 
 ## Context
 
-v1 can edit every explicit occurrence of a rule through a single untargeted call. In our Oxlint probe a root `off` left a matching file-specific error active. Reviewers need to see whether a rule edit applies to production, tests, or an overlapping path. [Predecessor helper semantics](../research/predecessors.md), [observed precedence](../research/2026-11-30-oxlint.md).
+A root exception can be shadowed by a file-specific rule. A consumer needs to choose the target deliberately. Native overrides express one-off file exceptions well. Editing one option in a configured rule with a native tuple replacement requires restating its severity and the other options. [Observed precedence](../research/2026-11-30-oxlint.md).
 
-## Proposed contract
+## Decision
 
-Pass a synchronous `customize({ root, scope })` callback to the factory. Give every user-selected scope a unique ID, a domain, and file globs. Resolve IDs during factory construction so the emitted config contains only upstream fields. Return a fresh ordinary config on every call.
+Accept native `overrides` for file-specific exceptions. For edits to existing rules, expose a synchronous `customize({ root, scope })` callback. A named scope has a unique ID and one or more file patterns. Start each scope with an empty local rule map. An explicit `set` can override an inherited rule in that scope. Emit named scopes in declaration order followed by raw overrides, which can resolve an overlap.
 
-| Operation on a target | Proposed behavior |
+| Operation | Behavior |
 | --- | --- |
-| `set(id, value)` | Add or fully replace the local rule. Accept an Oxlint severity or a complete tuple. Setting `"off"` creates an explicit exception. |
-| `severity(id, value)` | Change an existing local rule's severity and preserve its complete option tuple. |
-| `patchOptions(id, positions)` | Preserve severity. Merge plain objects recursively at supplied tuple positions. Replace arrays and scalars. Keep trailing positions. |
-| `scope("unit")` | Select exactly the declared scope. Unknown or duplicate scope IDs are configuration errors. |
+| `set(id, value)` | Add or fully replace a catalog rule on the selected target. A value is an Oxlint severity or the rule's typed tuple. |
+| `severity(id, value)` | Edit an existing local rule and retain its options. |
+| `patchOptions(id, changes)` | Update supplied properties of the current rule's options. Retain its severity and other properties. For the promise rule, arrays replace the previous array as a whole. |
+| `scope(id)` | Select a declared scope. Unknown or duplicate names fail during construction. |
 
-For a severity or option patch with no explicit rule on the selected target, report the target and rule ID. Use `set` to create a scoped exception to an inherited rule. Validate factory keys and catalog rule IDs. Allow native Oxlint `overrides` as a final escape hatch for unmodeled plugin rules and raw file patterns. Treat external plugin IDs and options in that escape hatch as Oxlint input.
+The only configurable rule in the initial catalog accepts one options object. Its Oxlint declaration supplies the input type for `patchOptions`. Adding another option shape calls for a new example and type check. The original proposal for a recursive positional merge remains in Git history. Named framework domains and AI policy belong to later milestones.
 
-Build the catalog baseline, apply domain policies to their declared scopes in declaration order, then apply eligible AI deltas to each target. Run consumer edits on these maps. Append raw consumer overrides last. The callback changes the chosen map in place during construction. A later matching scope can still win over a root or earlier scope edit. An example in `packages/web/button.test.tsx` may match both a React scope and a later Vitest scope. A matching raw override at the end gets final say for rules it sets.
+## Evidence
 
-For example, patching `[{ allow: ["staging"], limit: { max: 8 } }]` with `[{ allow: [], limit: { min: 2 } }]` yields `[{ allow: [], limit: { max: 8, min: 2 } }]`. Call `set` with a full tuple to remove inherited option properties within that target.
+The [scoped config](../../test/consumer/scoped.mts) and the [native equivalent](../../test/consumer/raw.mts) produced the same diagnostics from the tarball on production TS, test TS, and an overlapping test TSX file. The editor keeps preset options when changing severity. Native overrides remain the shortest path for a single exception. [Packed-consumer checks](../../test/packed.mjs).
 
-## Alternative and decision test
-
-Plain upstream `rules` and `overrides` already express full replacements. They avoid a new helper vocabulary but force users to restate preset options for a one-field change. Before accepting this proposal, implement the examples both ways, type-check the declarations, and compare the emitted policy for production, tests, and an overlapping TSX file. Keep only the operations that reduce a demonstrated consumer burden. Milestone 1 owns this decision. [Roadmap](../../ROADMAP.md).
-
-- 2026-11-30 — Proposed scoped rule editing. Method names, the error contract, and option typing are subject to the consumer prototype.
+- 2026-11-30 — Proposed scope-local editing and a generic positional patch.
+- 2026-11-30 — Accepted named file scopes, raw overrides, and a typed options-object patch after the packed-consumer trial.

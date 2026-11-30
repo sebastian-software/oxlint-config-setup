@@ -26,3 +26,4 @@ Prebuilding every permutation minimizes runtime work but increases the artifact 
 Milestones 1 and 2 compare per-file diagnostics and effective configurations from both entry points in fresh npm and pnpm consumers. They also check that two factory calls produce independent nested values and that clean builds produce identical JSON bytes. [Roadmap](../../ROADMAP.md).
 
 - 2026-11-30 — Accepted the single-factory design after reviewing v1 and exercising Oxlint's two config entry points.
+- 2026-11-30 — The packed-consumer trial showed that a JSON root extending a preset also enables Oxlint's default plugins. The factory lists those plugins explicitly and turns off every category. Both entry points then produce the same effective config. [Implementation](../../src/index.ts), [packed-consumer check](../../test/packed.mjs).
