@@ -49,7 +49,11 @@ export async function checkParity(consumer) {
     const eslint = new ESLint({ cwd: dir, overrideConfigFile: true, overrideConfig: [
       { files: ["**/*.{cts,mts,ts,tsx,js}"] },
       ...blocks,
-      { languageOptions: { parserOptions: { project: "./tsconfig.json", tsconfigRootDir: dir } } },
+      // Both presets lint the same files in this process. In CI, the parser's
+      // single-run optimization treats the second pass as an ESLint fix cycle.
+      { languageOptions: { parserOptions: {
+        project: "./tsconfig.json", tsconfigRootDir: dir, disallowAutomaticSingleRunInference: true,
+      } } },
     ] });
     const upstream = (await eslint.lintFiles(files)).flatMap(report => report.messages.map(message => {
       assert.ok(message.ruleId, message.message);
