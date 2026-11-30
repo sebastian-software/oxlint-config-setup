@@ -45,3 +45,15 @@ const tests = createConfig({
   customize({ scope }) { scope("unit").severity("vitest/no-focused-tests", "warn"); },
 });
 assert.equal(tests.overrides[0].rules["vitest/no-focused-tests"], "warn");
+
+for (const preset of ["essential", "recommended", "strict", "syntax"]) {
+  const options = { preset };
+  const base = createConfig(options);
+  const trial = createConfig({ ...options, ai: true });
+  const added = { "unicorn/no-abusive-eslint-disable": "warn" };
+  if (preset !== "syntax") added["typescript/no-unsafe-type-assertion"] = "warn";
+  assert.deepEqual(trial, { ...base, rules: { ...base.rules, ...added } });
+  assert.deepEqual(createConfig({ ...options, ai: false }), base);
+}
+assert.throws(() => createConfig({ ai: "false" }), /ai must be a boolean/);
+assert.throws(() => createConfig({ scopes: [{ ...unit, ai: null }] }), /ai must be a boolean/);

@@ -11,7 +11,7 @@ interface Entry {
   value: DummyRule;
 }
 
-export const catalog = {
+const presetCatalog = {
   "eslint/no-debugger": { minimum: "essential", engine: "syntax", value: "error" },
   "eslint/no-dupe-keys": { minimum: "essential", engine: "syntax", value: "error" },
   "typescript/no-duplicate-enum-values": { minimum: "essential", engine: "syntax", value: "error" },
@@ -40,6 +40,13 @@ export const catalog = {
   "jest/no-focused-tests": { minimum: "essential", domain: "jest", engine: "syntax", value: "error" },
 } satisfies Record<string, Entry>;
 
+const aiCatalog = {
+  "typescript/no-unsafe-type-assertion": { engine: "typed", value: "warn" },
+  "unicorn/no-abusive-eslint-disable": { engine: "syntax", value: "warn" },
+} satisfies Record<string, Pick<Entry, "engine" | "value">>;
+
+export const catalog = { ...presetCatalog, ...aiCatalog };
+
 export type RuleId = keyof typeof catalog;
 type RuleSetting<Id extends string> = NonNullable<DummyRuleMap[Id extends `eslint/${infer Name}` ? Name : Id]>;
 export type RuleValues = { [Id in RuleId]: RuleSetting<Id> };
@@ -47,8 +54,14 @@ export type LocalRules = Partial<RuleValues>;
 
 export function rulesFor(preset: Preset, domain?: Domain): LocalRules {
   const ceiling = levels[preset === "syntax" ? "recommended" : preset];
-  return Object.fromEntries(Object.entries<Entry>(catalog)
+  return Object.fromEntries(Object.entries<Entry>(presetCatalog)
     .filter(([, rule]) => rule.domain === domain && levels[rule.minimum] <= ceiling
       && (preset !== "syntax" || rule.engine === "syntax"))
     .map(([id, rule]) => [id, structuredClone(rule.value)]));
+}
+
+export function aiRulesFor(preset: Preset, enabled: boolean): LocalRules {
+  return Object.fromEntries(Object.entries(aiCatalog)
+    .filter(([, rule]) => preset !== "syntax" || rule.engine === "syntax")
+    .map(([id, rule]) => [id, enabled ? rule.value : "off"]));
 }

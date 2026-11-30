@@ -19,7 +19,7 @@ pnpm test
 In your own project, replace the path below with the path to your copy. Add `-w` to install at a pnpm workspace root.
 
 ```sh
-pnpm add -D /path/to/oxlint-config-setup-v2-0.0.1.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+pnpm add -D /path/to/oxlint-config-setup-v2-0.0.2.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
 
 ## Choose a preset
@@ -50,3 +50,15 @@ A JSON consumer can extend the installed preset by a path relative to its own `.
 ```
 
 The other static filenames are `essential.json`, `recommended.json`, and `strict.json`. Each generates the same findings as its factory equivalent. [Explore the presets](/#presets).
+
+## Try the AI overlay
+
+Set `ai: true` in the factory to add warning-level checks for narrowing assertions and blanket lint suppressions. The syntax preset can run the suppression check without `tsrs`. To enable the overlay only for selected files, set `ai: true` on their named scope.
+
+```ts
+import { createConfig } from "oxlint-config-setup-v2";
+
+export default createConfig({ preset: "recommended", ai: true });
+```
+
+Run `pnpm exec oxlint -f agent` for concise findings and repair guidance. Warnings alone exit 0. Add `--deny-warnings` if CI should fail on them. The [paired TypeScript examples and results](https://github.com/sebastian-software/oxlint-config-setup/blob/main/docs/decisions/0009-ai-overlay-trial.md) show which defects the overlay found and where it flagged valid code.

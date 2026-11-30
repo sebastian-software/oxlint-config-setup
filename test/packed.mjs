@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLint, effective, run } from "./cli.mjs";
+import { checkAi } from "./ai.mjs";
 import { checkReferences } from "./references.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -84,6 +85,7 @@ function testConsumer(preset) {
       checkLint(dir, customized, [...sourcePaths, clean]);
     }
   }
+  checkAi(dir, preset);
   console.log(`${pm} / Oxlint ${oxlintVersion}: ${preset} passed (factory and JSON)`);
 }
 

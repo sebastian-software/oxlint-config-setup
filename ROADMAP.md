@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Status on November 30, 2026.** Milestone 2 ships four generated presets and opt-in framework scopes in a local tarball. The packed consumer matrix covers a solution build, cross-package lint, and the language server on macOS arm64. Milestone 3 evaluates the agent overlay.
+**Status on November 30, 2026.** Milestone 3 adds two opt-in review warnings to the factory. The packed comparison covers diagnostics, repairs, and counterexamples. Milestone 4 qualifies migrations and prepares a release.
 
 ## 0. Establish the baseline · complete
 
@@ -37,11 +37,13 @@
 
 **Verified on November 30, 2026.** The packed factory and JSON presets produce 5 essential, 11 recommended, 15 strict, and 5 syntax findings in the reference fixture. Shared settings stay identical across typed tiers. The reference build and lint tests distinguish missing outputs, stale declarations, and a real type change at an unchanged call site. The matrix includes per-file locations, clean repairs, the CommonJS fix, editor diagnostics, and scoped ownership. [Compatibility and measurements](docs/research/2026-11-30-project-references.md), [core rule decisions](docs/decisions/0007-core-rule-tiers.md), [framework decisions](docs/decisions/0008-domain-scopes.md).
 
-## 3. Evaluate the AI overlay
+## 3. Evaluate the AI overlay · complete
 
 **Depends on** a working default and scoped overrides. Corpus collection can start during Milestone 2. Add the warning-only narrowing-assertion trial and a documented suppression candidate. Inspect false positives around validated input boundaries and type tests. Compare against narrow syntax checks. Record the cost of an extra plugin only if native checks leave a meaningful gap.
 
 **Exit evidence.** Publish the rule-by-rule comparison on paired tasks, including extra diagnoses, correct repairs, remaining defects, suppression workarounds, false positives, and reviewer decisions. Replay with AI off to verify baseline behavior. Show that syntax mode, file scopes, and user exceptions are honored. Publish an example agent command and its expected exit behavior. [Evaluation protocol](docs/research/2026-11-30-agent-policy.md), [overlay decision](docs/decisions/0004-agent-overlay.md).
+
+**Verified on November 30, 2026.** On eight TypeScript files, recommended reported two errors. The overlay retained both and added five warnings. Runtime checks exposed three defective narrowing assertions and two lint-clean workarounds. The typed rule also flagged a sound adapter. Native scope exceptions, the syntax-only subset, agent output, and warning exit codes passed in packed consumers. Agent repair performance remains an open research question. [Results, alternatives, and reproduction](docs/decisions/0009-ai-overlay-trial.md).
 
 ## 4. Qualify migration and prepare a release
 
@@ -56,5 +58,5 @@ Resolve package identity, supported engines, peer ranges, and license before dis
 | Question | Evidence needed | Decision point |
 | --- | --- | --- |
 | Which platforms and tool versions will the first public release support? | Repeat the [qualified macOS tuples](docs/research/2026-11-30-project-references.md) on each additional platform claimed | Before release |
-| Which AI rules earn a place, and at which severity? | Measured repairs, counterexamples, and adoption cost by rule | End of Milestone 3 |
+| Do overlay findings improve actual agent repairs enough to promote a rule? | Repeated paired agent runs, independently reviewed repairs, and real-project counterexamples | Before any promotion |
 | Which v1 integrations justify their cost, and what name will ship? | Migration diffs, specialist plugin evidence, and maintainer choice of package identity | Before release |

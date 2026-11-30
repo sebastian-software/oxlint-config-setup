@@ -26,3 +26,4 @@ Toggling every strict rule collapses two decisions and makes the extra findings 
 Milestone 3 holds the reporter constant when comparing policies and holds policy constant when comparing reporters. Publish the added diagnostics, clean counterexamples, verified repairs, bypasses, and runtime. A successful fixture alone supports a trial, while a product claim about agent performance requires comparative results. [Roadmap](../../ROADMAP.md).
 
 - 2026-11-30 — Accepted the opt-in policy and admission process. The initial candidate remains experimental.
+- 2026-11-30 — The first packed trial admitted two warnings and retained the default compiler-comment options. The comparison includes working repairs, a sound adapter, two missed defects, and the narrower syntax alternative. [Selection and measured results](0009-ai-overlay-trial.md).

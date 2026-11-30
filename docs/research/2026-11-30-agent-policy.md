@@ -26,3 +26,5 @@ The anti-slop project checks patterns such as chains of assertions using ESTree 
 4. Promote a rule only after reviewers can explain a reproducible gain over baseline, a clean legitimate counterexample, and an actionable repair on representative code. Publish the evidence per rule. Keep noisy candidates in the ledger with the reason for deferral. No model evaluation has been run in this research pass.
 
 The production policy and promotion decision are tracked in [ADR 0004](../decisions/0004-agent-overlay.md).
+
+The [Milestone 3 trial](../decisions/0009-ai-overlay-trial.md) records the first packed comparison, the two selected warnings, and the disposition of the compiler-comment and assertion-chain candidates.

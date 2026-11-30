@@ -15,7 +15,7 @@ The TypeScript rule choices follow selected rules from typescript-eslint 8.74.0.
 
 ## Install the prototype
 
-With pnpm 11 and a tested Node version, run the following in this repository. The test creates `artifacts/oxlint-config-setup-v2-0.0.1.tgz` and installs it into fresh consumer projects.
+With pnpm 11 and a tested Node version, run the following in this repository. The test creates `artifacts/oxlint-config-setup-v2-0.0.2.tgz` and installs it into fresh consumer projects.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -25,7 +25,7 @@ pnpm test
 Install the tarball in a consumer project. Use `-w` as well when adding development dependencies at a pnpm workspace root. The syntax preset can omit `tsrs`.
 
 ```sh
-pnpm add -D /path/to/oxlint-config-setup-v2-0.0.1.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+pnpm add -D /path/to/oxlint-config-setup-v2-0.0.2.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
 
 ## Configure Oxlint
@@ -77,6 +77,22 @@ export default createConfig({
 ```
 
 Named scopes apply in declaration order. The factory appends raw overrides last. The optional domains are `react`, `node`, `vitest`, and `jest`. [Customization contract](docs/decisions/0003-customization.md), [framework rules and overlaps](docs/decisions/0008-domain-scopes.md).
+
+## Enable the optional AI overlay
+
+Use `createConfig({ ai: true })` to add two review warnings to recommended. One flags an assertion that narrows a type without compiler-visible evidence. The other flags a lint-disable comment that omits rule names. The syntax preset can run the directive check on its own. All four baseline presets leave the overlay off.
+
+To try it only at an input boundary, select the files in a named scope.
+
+```ts
+import { createConfig } from "oxlint-config-setup-v2";
+
+export default createConfig({
+  scopes: [{ id: "inputs", files: ["src/inputs/**/*.ts"], ai: true }],
+});
+```
+
+Run `pnpm exec oxlint -f agent` for line-level repair guidance. A warning-only run exits 0. Add `--deny-warnings` to make it exit 1. In the eight-file comparison the overlay added five warnings, including one on a sound adapter whose validator returned `void`. The shipped `dist/ai-policy.md` lists the eligible rules per preset. [Results and counterexamples](docs/decisions/0009-ai-overlay-trial.md).
 
 ## Verification and design
 
