@@ -1,44 +1,48 @@
 # Oxlint Config Setup v2
 
-Build an Oxlint config with a TypeScript factory or extend a ready-made JSON preset. This private prototype implements Milestone 1. Its local package name is `oxlint-config-setup-v2`.
+Build an Oxlint config with a TypeScript factory or extend a generated JSON preset. This private prototype uses Oxlint’s native rules and the Rust `tsrs` backend. The three typed presets are cumulative. Moving up a level adds rules and preserves existing settings.
 
-| Preset | Checks |
-| --- | --- |
-| `recommended` (default) | `eslint/no-debugger` and `typescript/no-floating-promises`, both errors. Oxlint runs the typed rule with `tsrs`. An explicit `void` marks a promise as intentionally ignored. |
-| `syntax` | `eslint/no-debugger` as an error. Runs without `tsrs` or a TypeScript project. |
+| Preset | Root rules | Choose it for |
+| --- | ---: | --- |
+| `essential` | 5 | Breakpoints, duplicate keys and enum values, awaiting a non-thenable, and dropped promises. |
+| `recommended` (default) | 11 | Everyday TypeScript. Adds checks for suppressions, explicit and propagated `any`, discarded async callbacks, array deletion, and thrown values. |
+| `strict` | 15 | Teams ready to address non-null assertions, deprecated APIs, object spread on unsuitable types, and untyped rejection handlers. |
+| `syntax` | 5 | The syntax-capable part of recommended, usable with Oxlint alone. |
 
-## Build and install the prototype
+The TypeScript rule choices follow selected rules from typescript-eslint 8.74.0. Each row in the decision record explains its tier and links the corresponding native rule. [Rule selection](docs/decisions/0007-core-rule-tiers.md).
 
-With Node.js 24 and pnpm 11, run these commands from this repository. The test packs the module, declarations, and presets into `artifacts/oxlint-config-setup-v2-0.0.0.tgz` and installs that file into fresh consumer projects.
+## Install the prototype
+
+With pnpm 11 and a tested Node version, run the following in this repository. The test creates `artifacts/oxlint-config-setup-v2-0.0.1.tgz` and installs it into fresh consumer projects.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm test
 ```
 
-In a consumer project, replace the tarball path with its location on your machine. Install `tsrs` for the recommended preset. A syntax-only consumer can omit that dependency.
+Install the tarball in a consumer project. Use `-w` as well when adding development dependencies at a pnpm workspace root. The syntax preset can omit `tsrs`.
 
 ```sh
-pnpm add -D /path/to/oxlint-config-setup-v2-0.0.0.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
+pnpm add -D /path/to/oxlint-config-setup-v2-0.0.1.tgz oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 ```
 
 ## Configure Oxlint
 
-Create `oxlint.config.mts`. This example allows a debugger in `*.test.ts` files. Production files still report it, and the promise rule applies in both places.
+Create `oxlint.config.mts`. This example applies strict throughout the workspace, adds Vitest rules in test files, and allows a debugger only there. An unhandled promise still produces an error in the same file.
 
 ```ts
 import { createConfig } from "oxlint-config-setup-v2";
 
 export default createConfig({
+  preset: "strict",
+  scopes: [{ id: "unit", use: "vitest", files: ["**/*.test.ts"] }],
   overrides: [
     { files: ["**/*.test.ts"], rules: { "eslint/no-debugger": "off" } },
   ],
 });
 ```
 
-Use `createConfig()` for the unmodified recommended preset or `createConfig({ preset: "syntax" })` for the syntax preset. Run `pnpm exec oxlint` from the consumer root.
-
-For a JSON-only project, create `.oxlintrc.json` with the following content. Oxlint resolves `extends` relative to the config file. Use `syntax.json` in the same directory for the syntax preset.
+Use `createConfig()` for recommended. For a JSON consumer, create `.oxlintrc.json` with a path relative to the config file. Substitute any of the four preset names for `recommended`.
 
 ```json
 {
@@ -46,9 +50,16 @@ For a JSON-only project, create `.oxlintrc.json` with the following content. Oxl
 }
 ```
 
+Run `pnpm exec oxlint` from the consumer root. In a monorepo whose packages resolve each other through emitted declarations, build the root solution to validate every reference and refresh the public declarations. Then lint the sources. With source redirects disabled, missing or stale declarations can hide a type-aware finding.
+
+```sh
+pnpm exec tsrs -b
+pnpm exec oxlint
+```
+
 ## Edit an existing rule
 
-For a single file exception, an Oxlint override is sufficient. To edit existing options or select a reusable scope by name, use the factory's synchronous callback. This example makes an ignored promise a warning, including a promise discarded with `void`.
+Use the synchronous callback to edit root options or target a named scope. This example reports intentionally discarded promises as warnings and allows breakpoints only in test files.
 
 ```ts
 import { createConfig } from "oxlint-config-setup-v2";
@@ -63,11 +74,11 @@ export default createConfig({
 });
 ```
 
-Named scopes apply in declaration order. The factory appends raw `overrides` last. [Customization contract](docs/decisions/0003-customization.md).
+Named scopes apply in declaration order. The factory appends raw overrides last. The optional domains are `react`, `node`, `vitest`, and `jest`. [Customization contract](docs/decisions/0003-customization.md), [framework rules and overlaps](docs/decisions/0008-domain-scopes.md).
 
 ## Verification and design
 
-`pnpm test` exercises the packed package with pnpm. `pnpm test npm` repeats the same checks with npm consumer installs. Both cover actual diagnostics, per-file precedence, factory and JSON equivalence, declaration checking with `tsrs`, and syntax-only use. Use `pnpm test npm 1.96.0` for the other tested Oxlint version. The original upstream experiment can be replayed independently with `sh docs/research/probe/replay.sh`.
+`pnpm test` exercises fresh pnpm consumers against the pinned Oxlint. Use `pnpm test npm 1.96.0` for the candidate version with npm. Both run the four presets as installed packages, compare the factory and JSON results, rebuild referenced declarations, and check the language server on an opened TypeScript file. [Compatibility matrix and reproduction](docs/research/2026-11-30-project-references.md).
 
 - [Roadmap](ROADMAP.md) and [architecture decisions](docs/decisions/README.md)
 - [Pinned toolchain and upstream observations](docs/research/2026-11-30-oxlint.md)

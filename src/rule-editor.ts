@@ -1,5 +1,5 @@
 import type { AllowWarnDeny } from "oxlint";
-import { catalog, type LocalRules, type Preset, type RuleId, type RuleValues } from "./catalog.js";
+import { catalog, type Domain, type LocalRules, type Preset, type RuleId, type RuleValues } from "./catalog.js";
 
 type FloatingPromises = "typescript/no-floating-promises";
 type PromiseOptions = Extract<RuleValues[FloatingPromises], [AllowWarnDeny, unknown]>[1];
@@ -10,11 +10,15 @@ export interface RuleEditor {
   patchOptions(id: FloatingPromises, changes: PromiseOptions): void;
 }
 
-export function ruleEditor(target: string, rules: LocalRules, preset: Preset): RuleEditor {
+export function ruleEditor(target: string, rules: LocalRules, preset: Preset, domain?: Domain): RuleEditor {
   function checkId(id: RuleId) {
     if (!Object.hasOwn(catalog, id)) throw new Error(`Unknown catalog rule: ${id}`);
-    if (preset === "syntax" && catalog[id].engine === "typed") {
-      throw new Error(`Rule ${id} requires the recommended preset`);
+    const entry = catalog[id];
+    if ("domain" in entry && entry.domain !== domain) {
+      throw new Error(`Rule ${id} requires a ${entry.domain} scope`);
+    }
+    if (preset === "syntax" && entry.engine === "typed") {
+      throw new Error(`Rule ${id} requires a type-aware preset`);
     }
   }
 
@@ -33,7 +37,7 @@ export function ruleEditor(target: string, rules: LocalRules, preset: Preset): R
     severity(id, value) {
       const current = localValue(id);
       if (Array.isArray(current)) current[0] = value;
-      else rules[id] = value;
+      else Object.assign(rules, { [id]: value });
     },
     patchOptions(id, changes) {
       if (id !== "typescript/no-floating-promises") throw new Error(`Rule ${id} has no editable options`);

@@ -1,0 +1,8 @@
+{
+  "name": "preset-reference-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ]
+}

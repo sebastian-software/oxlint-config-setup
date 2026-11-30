@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Status on November 30, 2026.** Milestone 1 ships a local tarball with a typed factory, two generated presets, and file-scoped exceptions. Milestone 2 is next.
+**Status on November 30, 2026.** Milestone 2 ships four generated presets and opt-in framework scopes in a local tarball. The packed consumer matrix covers a solution build, cross-package lint, and the language server on macOS arm64. Milestone 3 evaluates the agent overlay.
 
 ## 0. Establish the baseline · complete
 
@@ -21,7 +21,7 @@
 
 **Verified on macOS arm64 with Node 24.22.3.** Fresh npm and pnpm consumers installed the tarball. The recommended preset caught a dropped promise with the pinned Rust backend, tsrs 7.1.0-beta.tsrs6. The development lock uses Oxlint 1.95.0, which meets pnpm 11’s default release-age policy on the test date. The same packed API also ran with Oxlint 1.96.0. The syntax preset ran with Oxlint alone. A file-specific exception removed one debugger diagnostic and preserved the promise finding in the same file. The factory and JSON entry points produced the same effective config. [Executable checks](test/packed.mjs), [accepted customization contract](docs/decisions/0003-customization.md).
 
-## 2. Qualify presets, scopes, and TypeScript execution · next
+## 2. Qualify presets, scopes, and TypeScript execution · complete
 
 **Depends on** the packed slice. Expand the catalog into essential, recommended, and strict. Curate by defect class. Start with promise handling, unsafe async callbacks, suppression comments, duplicate declarations or keys, and focused tests. Incrementally qualify React/JSX accessibility, Node, Vitest, and Jest on explicit file scopes. Give every entry a valid and invalid fixture and an upstream rule link. Use the same behavior tests for the static presets and their equivalent factory inputs.
 
@@ -34,6 +34,8 @@
 | Performance | Record host, versions, file count, threads, and warm-ups. Measure cold CLI startup, a repeat lint run, end-to-end typed lint, and peak RSS. Compare the pinned and candidate Rust toolchains and the two config entry points on identical inputs. |
 
 **Exit evidence.** Publish a compatibility table with test dates and exact versions, the generated preset catalogs, clean-consumer results, and fixture results for the pinned Rust toolchain. Document any discrepancy with a reproducer and the affected versions. [Execution decision](docs/decisions/0006-rust-type-aware-execution.md), [rule ownership](docs/decisions/0005-rule-ownership-and-upgrades.md).
+
+**Verified on November 30, 2026.** The packed factory and JSON presets produce 5 essential, 11 recommended, 15 strict, and 5 syntax findings in the reference fixture. Shared settings stay identical across typed tiers. The reference build and lint tests distinguish missing outputs, stale declarations, and a real type change at an unchanged call site. The matrix includes per-file locations, clean repairs, the CommonJS fix, editor diagnostics, and scoped ownership. [Compatibility and measurements](docs/research/2026-11-30-project-references.md), [core rule decisions](docs/decisions/0007-core-rule-tiers.md), [framework decisions](docs/decisions/0008-domain-scopes.md).
 
 ## 3. Evaluate the AI overlay
 
@@ -53,6 +55,6 @@ Resolve package identity, supported engines, peer ranges, and license before dis
 
 | Question | Evidence needed | Decision point |
 | --- | --- | --- |
-| Which Node, Oxlint, and `tsrs` versions will the first release support? | Packed consumer, project-reference, editor, and platform matrix on each claimed tuple | End of Milestone 2 |
+| Which platforms and tool versions will the first public release support? | Repeat the [qualified macOS tuples](docs/research/2026-11-30-project-references.md) on each additional platform claimed | Before release |
 | Which AI rules earn a place, and at which severity? | Measured repairs, counterexamples, and adoption cost by rule | End of Milestone 3 |
 | Which v1 integrations justify their cost, and what name will ship? | Migration diffs, specialist plugin evidence, and maintainer choice of package identity | Before release |

@@ -1,16 +1,26 @@
 import type { OxlintConfig, OxlintOverride, RuleCategories } from "oxlint";
-import { catalog, type LocalRules, type Preset } from "./catalog.js";
+import { rulesFor, type Domain, type Preset } from "./catalog.js";
 import { ruleEditor, type RuleEditor } from "./rule-editor.js";
 
-export type { Preset, RuleId } from "./catalog.js";
+export type { Domain, Preset, RuleId } from "./catalog.js";
 export type { RuleEditor } from "./rule-editor.js";
 
 export interface ConfigOptions {
   preset?: Preset;
-  scopes?: ReadonlyArray<{ id: string; files: readonly string[] }>;
+  scopes?: ReadonlyArray<{ id: string; files: readonly string[]; use?: Domain }>;
   customize?: (targets: { root: RuleEditor; scope(id: string): RuleEditor }) => void;
   overrides?: readonly OxlintOverride[];
 }
+
+// Validate JavaScript callers without narrowing a typed readonly array to any[].
+const isArray: (value: unknown) => boolean = Array.isArray;
+
+const domainPlugins = {
+  react: ["react", "jsx-a11y"],
+  node: ["node"],
+  vitest: ["vitest", "jest"],
+  jest: ["jest", "vitest"],
+} satisfies Record<Domain, NonNullable<OxlintOverride["plugins"]>>;
 
 const categories = {
   correctness: "off",
@@ -30,26 +40,30 @@ export function createConfig(options: ConfigOptions = {}): OxlintConfig {
     }
   }
   const { preset = "recommended", scopes = [], customize, overrides = [] } = options;
-  if (preset !== "recommended" && preset !== "syntax") throw new Error(`Unknown preset: ${preset}`);
-  if (!Array.isArray(overrides)) throw new TypeError("overrides must be an array");
+  if (!["essential", "recommended", "strict", "syntax"].includes(preset)) throw new Error(`Unknown preset: ${preset}`);
+  if (!isArray(overrides)) throw new TypeError("overrides must be an array");
 
-  const rules: LocalRules = Object.fromEntries(
-    Object.entries(catalog)
-      .filter(([, rule]) => preset === "recommended" || rule.engine === "syntax")
-      .map(([id, rule]) => [id, structuredClone(rule.value)]),
-  );
-
+  const rules = rulesFor(preset);
   const editors = new Map<string, RuleEditor>();
-  const scopedOverrides = scopes.map(({ id, files }) => {
+  const scopedOverrides = scopes.map(({ id, files, use }): OxlintOverride => {
     if (typeof id !== "string" || !id.trim() || editors.has(id)) {
       throw new Error(`Expected a unique, nonempty scope ID, received: ${id}`);
     }
-    if (!Array.isArray(files) || !files.length || files.some(file => typeof file !== "string" || !file.trim())) {
+    if (!isArray(files) || !files.length || files.some(file => typeof file !== "string" || !file.trim())) {
       throw new Error(`Scope ${id} needs at least one nonempty file pattern`);
     }
-    const local: LocalRules = {};
-    editors.set(id, ruleEditor(id, local, preset));
-    return { files: [...files], rules: local };
+    if (use !== undefined && !Object.hasOwn(domainPlugins, use)) {
+      throw new Error(`Unknown rule domain: ${use}`);
+    }
+    const local = use === undefined ? {} : rulesFor(preset, use);
+    // Oxlint resolves a rule edit only when that plugin is available in this block.
+    // The later test-runner scope owns focused tests on intersecting globs.
+    if (use === "vitest") local["jest/no-focused-tests"] = "off";
+    if (use === "jest") local["vitest/no-focused-tests"] = "off";
+    editors.set(id, ruleEditor(id, local, preset, use));
+    const override: OxlintOverride = { files: [...files], rules: local };
+    if (use !== undefined) override.plugins = [...domainPlugins[use]];
+    return override;
   });
 
   if (customize) {
@@ -68,7 +82,7 @@ export function createConfig(options: ConfigOptions = {}): OxlintConfig {
     // JSON extends merges the consumer's default plugins with this list.
     plugins: ["eslint", "unicorn", "typescript", "oxc"],
     categories: { ...categories },
-    options: { typeAware: preset === "recommended", typeCheck: false },
+    options: { typeAware: preset !== "syntax", typeCheck: false },
     rules,
   };
   if (scopedOverrides.length || overrides.length) {

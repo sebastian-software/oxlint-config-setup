@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkLint, effective, run } from "./cli.mjs";
+import { checkReferences } from "./references.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const fixtures = join(root, "test/consumer");
@@ -19,27 +20,8 @@ const clean = "src/repaired.ts";
 const debuggerRule = "eslint(no-debugger)";
 const promiseRule = "typescript(no-floating-promises)";
 
-function run(cwd, command, args, expectedExit = 0) {
-  // A consumer must resolve its own tools even when pnpm test inherited a producer .bin path.
-  const path = process.env.PATH.split(delimiter).filter(entry => !entry.endsWith("node_modules/.bin"));
-  const result = spawnSync(command, args, {
-    cwd, encoding: "utf8", timeout: 120_000,
-    env: { ...process.env, PATH: [join(cwd, "node_modules/.bin"), ...path].join(delimiter), NODE_PATH: "" },
-  });
-  if (result.error) throw result.error;
-  assert.equal(result.status, expectedExit, [command, ...args, result.stderr, result.stdout].join(" "));
-  return result.stdout;
-}
-
-function checkLint(dir, expected, files = [...sourcePaths, clean]) {
-  const output = run(dir, process.execPath, ["node_modules/oxlint/bin/oxlint", "-f", "json", ...files],
-    expected.some(row => row.endsWith(" error")) ? 1 : 0);
-  const rows = JSON.parse(output).diagnostics.map(d => `${d.filename} ${d.code} ${d.severity}`);
-  assert.deepEqual(rows.sort(), [...expected].sort());
-}
-
-function effective(dir, path) {
-  return JSON.parse(run(dir, process.execPath, ["node_modules/oxlint/bin/oxlint", "--print-config", path]));
+function install(dir) {
+  run(dir, pm, ["install", "--ignore-scripts", ...(pm === "npm" ? ["--no-audit", "--no-fund"] : [])]);
 }
 
 function testConsumer(preset) {
@@ -49,7 +31,7 @@ function testConsumer(preset) {
   const deps = { [manifest.name]: "file:" + tarball, oxlint: oxlintVersion };
   if (typed) deps.tsrs = manifest.devDependencies.tsrs;
   writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "packed-consumer", private: true, type: "module", devDependencies: deps }));
-  run(dir, pm, ["install", "--ignore-scripts", ...(pm === "npm" ? ["--no-audit", "--no-fund"] : [])]);
+  install(dir);
   assert.equal(existsSync(join(dir, "node_modules/tsrs")), typed);
   assert.equal(existsSync(join(dir, "node_modules/oxlint-tsgolint")), false);
   for (const file of sourcePaths) {
@@ -70,20 +52,24 @@ function testConsumer(preset) {
   const relative = `node_modules/${manifest.name}/dist/${preset}.json`;
   assert.deepEqual(readFileSync(join(dir, relative)), readFileSync(join(root, "dist", preset + ".json")));
   writeFileSync(json, JSON.stringify({ extends: ["./" + relative] }));
-  checkLint(dir, expected);
+  checkLint(dir, expected, [...sourcePaths, clean]);
   const baseline = effective(dir, sourcePaths[0]);
-  assert.deepEqual(Object.keys(baseline.rules).sort(), typed ? ["no-debugger", "typescript/no-floating-promises"] : ["no-debugger"]);
+  assert.equal(baseline.options.typeAware, typed);
   rmSync(json);
   const options = typed ? "" : '{ preset: "syntax" }';
   writeFileSync(mts, `import { createConfig } from "${manifest.name}";\nexport default createConfig(${options});\n`);
-  checkLint(dir, expected);
+  checkLint(dir, expected, [...sourcePaths, clean]);
   checkLint(dir, [], [clean]);
   assert.deepEqual(effective(dir, sourcePaths[0]), baseline);
 
-  if (typed) {
+  if (!typed) {
+    writeFileSync(mts, `import { createConfig } from "${manifest.name}";\nexport default createConfig();\n`);
+    const missing = run(dir, process.execPath, ["node_modules/oxlint/bin/oxlint", clean], 1);
+    assert.match(missing, /Failed to find type-aware linter/);
+  } else {
     cpSync(join(fixtures, "exception.mts"), mts);
     const exception = "src/service.test.ts " + debuggerRule + " error";
-    checkLint(dir, expected.filter(row => row !== exception));
+    checkLint(dir, expected.filter(row => row !== exception), [...sourcePaths, clean]);
 
     cpSync(join(fixtures, "api.mjs"), join(dir, "api.mjs"));
     run(dir, process.execPath, ["api.mjs"]);
@@ -95,7 +81,7 @@ function testConsumer(preset) {
     for (const config of ["scoped.mts", "raw.mts"]) {
       cpSync(join(fixtures, config), mts);
       run(dir, process.execPath, ["node_modules/tsrs/bin/tsrs", "--noEmit"]);
-      checkLint(dir, customized);
+      checkLint(dir, customized, [...sourcePaths, clean]);
     }
   }
   console.log(`${pm} / Oxlint ${oxlintVersion}: ${preset} passed (factory and JSON)`);
@@ -106,5 +92,14 @@ run(root, "pnpm", ["pack", "--pack-destination", artifacts]);
 // Compare the packaged JSON with a second build in the producer.
 run(root, "pnpm", ["run", "build"]);
 for (const preset of ["recommended", "syntax"]) testConsumer(preset);
+const workspace = join(scratch, "workspace");
+cpSync(join(root, "test/references"), workspace, { recursive: true });
+const workspaceManifest = JSON.parse(readFileSync(join(workspace, "package.json"), "utf8"));
+workspaceManifest.devDependencies = {
+  [manifest.name]: "file:" + tarball, oxlint: oxlintVersion, tsrs: manifest.devDependencies.tsrs,
+};
+writeFileSync(join(workspace, "package.json"), JSON.stringify(workspaceManifest));
+install(workspace);
+checkReferences(workspace);
 rmSync(scratch, { recursive: true });
 console.log("Verified tarball:", tarball);

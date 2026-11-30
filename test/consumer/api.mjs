@@ -35,4 +35,13 @@ assert.throws(() => createConfig({
 }), /not set in unit/);
 assert.throws(() => createConfig({
   preset: "syntax", customize({ root }) { root.set(promise, "error"); },
-}), /requires the recommended preset/);
+}), /requires a type-aware preset/);
+assert.throws(() => createConfig({ scopes: [{ ...unit, use: "typo" }] }), /Unknown rule domain/);
+assert.throws(() => createConfig({
+  customize({ root }) { root.set("vitest/no-focused-tests", "error"); },
+}), /requires a vitest scope/);
+const tests = createConfig({
+  scopes: [{ ...unit, use: "vitest" }],
+  customize({ scope }) { scope("unit").severity("vitest/no-focused-tests", "warn"); },
+});
+assert.equal(tests.overrides[0].rules["vitest/no-focused-tests"], "warn");

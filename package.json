@@ -1,6 +1,6 @@
 {
   "name": "oxlint-config-setup-v2",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "description": "Curated, configurable Oxlint presets for TypeScript projects.",
@@ -13,7 +13,9 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./essential.json": "./dist/essential.json",
     "./recommended.json": "./dist/recommended.json",
+    "./strict.json": "./dist/strict.json",
     "./syntax.json": "./dist/syntax.json"
   },
   "scripts": {
