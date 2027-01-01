@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLint, effective, run } from "./cli.mjs";
 import { checkParity } from "./parity.mjs";
+import { checkReact } from "./react.mjs";
 import { checkAi } from "./ai.mjs";
 import { checkReferences } from "./references.mjs";
 
@@ -87,6 +88,7 @@ async function testConsumer(preset) {
   }
   checkAi(dir, preset);
   if (typed) await checkParity(dir);
+  else await checkReact(dir);
   console.log(`${pm} / Oxlint ${oxlintVersion}: ${preset} passed (factory and JSON)`);
 }
 

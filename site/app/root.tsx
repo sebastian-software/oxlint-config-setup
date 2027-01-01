@@ -17,6 +17,7 @@ function Header() {
     <Brand />
     <nav aria-label="Main navigation">
       <ArdoLink to="/#presets">Presets</ArdoLink>
+      <a href={import.meta.env.BASE_URL + "rule-matrix.html"}>Rule matrix</a>
       <ArdoLink to="/guide/setup">Setup guide <span aria-hidden="true">↗</span></ArdoLink>
     </nav>
   </div></header>;

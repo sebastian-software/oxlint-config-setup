@@ -13,12 +13,12 @@ const tarball = join(artifacts, manifest.name + "-" + manifest.version + ".tgz")
 const checksum = () => createHash("sha256").update(readFileSync(tarball)).digest("hex");
 
 mkdirSync(artifacts, { recursive: true });
-run(root, process.execPath, ["scripts/sync-upstream.mjs"]);
+run(root, "pnpm", ["run", "check:presets"]);
 run(root, "pnpm", ["pack", "--pack-destination", artifacts]);
 const digest = checksum();
 const modules = ["index", "catalog", "rule-editor", "rule-helpers", "upstream.generated"];
 const entries = [
-  "package.json", "README.md", "LICENSE", "dist/ai-policy.md",
+  "package.json", "README.md", "LICENSE", "compat.js", "dist/ai-policy.md",
   ...modules.flatMap(name => ["dist/" + name + ".js", "dist/" + name + ".d.ts"]),
   ...["essential", "recommended", "strict", "syntax"].map(name => "dist/" + name + ".json"),
 ];

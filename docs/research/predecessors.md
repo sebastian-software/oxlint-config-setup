@@ -2,6 +2,8 @@
 
 Reviewed November 30, 2026. The v1 shorthand refers to the previous Oxlint design. Its README identifies the package as pre-1.0. This review used the two repository revisions linked below. Historical measurements belong to their original versions and machines.
 
+The [December 1 preset comparison](./2026-12-01-preset-comparison/README.md) expands the inventory with file-specific rule settings, Cloudflare and Ultracite presets, and a React diagnostic probe.
+
 | Consumer behavior | Evidence in the previous design | Direction for v2 |
 | --- | --- | --- |
 | Start from a complete config | The ESLint package hid generated filenames behind a loader. The Oxlint package generated 24 configurable artifacts from three levels and three boolean flags. | Keep one convenient call and named presets. Generate a few common configurations from the public factory. Compose other selections on demand. |

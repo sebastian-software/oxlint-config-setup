@@ -2,12 +2,12 @@
 
 - **Status** Accepted
 - **Owner** Project maintainer
-- **Last reviewed** 2026-11-30
+- **Last reviewed** 2026-12-01
 - **Revisit when** Another domain shares a diagnostic with an existing one or Oxlint changes plugin resolution inside overrides.
 
 ## Decision and evidence
 
-A named scope can select one domain with `use`. Consumers supply their own globs. Each selected rule is available from `essential`, runs on syntax, and reports an error. File extensions and installed dependencies alone do not identify which test runner owns a file. Explicit selection also keeps accessibility and CommonJS checks off unrelated files.
+A named scope can select one domain with `use`. Consumers supply their own globs. The original rules below run on syntax and report errors. The expanded React scope also includes Meta’s recommended Hooks checks with their individual warning or error levels. [React rules and options](0011-react-hooks.md) File extensions and installed dependencies alone do not identify which test runner owns a file. Explicit selection also keeps accessibility and CommonJS checks off unrelated files.
 
 | Domain | Native rule | Reason |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Emit named scopes in caller order. React and a test runner can both contribute i
 
 ## Alternatives and consequences
 
-A global test plugin or an ordering error could silently apply a runner’s policy to another package. Requiring all globs to be disjoint adds maintenance work to monorepos with shared test naming conventions. Prefer distinct patterns when they describe the workspace and define how intersections behave. The four generated JSON presets remain framework-neutral. The native built-ins cover these five rules without an extra plugin dependency.
+A global test plugin or an ordering error could silently apply a runner’s policy to another package. Requiring all globs to be disjoint adds maintenance work to monorepos with shared test naming conventions. Prefer distinct patterns when they describe the workspace and define how intersections behave. The four generated JSON presets remain framework-neutral. The native built-ins cover the original five rules without an extra plugin dependency.
 
 ## History
 

@@ -78,7 +78,7 @@ export function checkAi(dir, preset) {
 
   if (process.env.AI_COMPARATOR) {
     const jsPlugins = [{ name: "anti-slop", specifier: process.env.AI_COMPARATOR }];
-    configure(dir, { preset }, `jsPlugins: ${JSON.stringify(jsPlugins)}, rules: { ...config.rules, "anti-slop/no-chained-type-assertions": "warn" }`);
+    configure(dir, { preset }, `jsPlugins: [...(config.jsPlugins ?? []), ...${JSON.stringify(jsPlugins)}], rules: { ...config.rules, "anti-slop/no-chained-type-assertions": "warn" }`);
     lint([...baseline, finding("ui.test.ts", "anti-slop(no-chained-type-assertions)")]);
   }
 

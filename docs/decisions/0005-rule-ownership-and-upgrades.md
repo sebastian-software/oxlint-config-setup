@@ -3,7 +3,7 @@
 - **Status** Accepted
 - **Owner** Project maintainer
 - **2026-11-30 amendment** ADR 0010 admits native nursery rules when the reference preset enables them. Its generated catalog and differential tests govern both upstream-aligned presets. The admission policy here still applies to project-defined rules and overlays. [Preset parity](0010-upstream-preset-parity.md).
-- **Last reviewed** 2026-11-30
+- **Last reviewed** 2026-12-01
 - **Revisit when** The first full inventory diff arrives, a domain requires a JS-only rule, or Oxc changes its stability guarantees.
 
 ## Context
@@ -28,3 +28,5 @@ Milestones 2 and 4 compare one expected diagnostic per owned defect, assert the 
 
 - 2026-11-30 — Accepted explicit membership, fixture-backed ownership, and a policy upgrade contract.
 - 2026-11-30 — Recorded [core membership and deferrals](0007-core-rule-tiers.md) and qualified [framework ownership](0008-domain-scopes.md). The shared focused-test fixture reports exactly once.
+
+- 2026-12-01 — Dependency PRs regenerate and diff the factory settings and React Hooks option schemas. [How to review an update](0011-react-hooks.md#reviewing-an-update)

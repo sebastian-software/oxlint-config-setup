@@ -2,3 +2,4 @@ build/
 .ardo/
 .react-router/
 .generated/
+public/rule-matrix.html

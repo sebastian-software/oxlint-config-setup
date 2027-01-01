@@ -96,6 +96,12 @@ assert.deepEqual(edited.overrides.at(-1).rules[promise], ["off", { ignoreIIFE: t
 assert.deepEqual(createConfig(), original);
 
 const syntax = createConfig({ preset: "syntax" });
+assert.equal(syntax.jsPlugins, undefined);
+const customSyntax = createConfig({ preset: "syntax" });
+addRule(customSyntax, "setup/no-octal", "error");
+setRuleSeverity(customSyntax, "setup/no-octal", "warn");
+assert.deepEqual(customSyntax.jsPlugins, ["oxlint-config-setup/compat"]);
+assert.equal(customSyntax.rules["setup/no-octal"], "warn");
 assert.throws(() => addRule(syntax, promise, "error", { scope: "tests" }), /type-aware/);
 assert.throws(() => disableRule(syntax, promise, { scope: "typo" }), /Unknown scope/);
 assert.throws(() => disableRule(syntax, promise, { files: [] }), /file pattern/);

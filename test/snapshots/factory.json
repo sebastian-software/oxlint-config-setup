@@ -1,0 +1,1030 @@
+{
+  "presets": {
+    "syntax": {
+      "plugins": [
+        "eslint",
+        "unicorn",
+        "typescript",
+        "oxc"
+      ],
+      "categories": {
+        "correctness": "off",
+        "suspicious": "off",
+        "pedantic": "off",
+        "perf": "off",
+        "style": "off",
+        "restriction": "off",
+        "nursery": "off"
+      },
+      "options": {
+        "typeAware": false,
+        "typeCheck": false
+      },
+      "rules": {
+        "eslint/no-debugger": "error",
+        "eslint/no-dupe-keys": "error",
+        "typescript/ban-ts-comment": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-explicit-any": "error"
+      }
+    },
+    "syntax+ai": {
+      "plugins": [
+        "eslint",
+        "unicorn",
+        "typescript",
+        "oxc"
+      ],
+      "categories": {
+        "correctness": "off",
+        "suspicious": "off",
+        "pedantic": "off",
+        "perf": "off",
+        "style": "off",
+        "restriction": "off",
+        "nursery": "off"
+      },
+      "options": {
+        "typeAware": false,
+        "typeCheck": false
+      },
+      "rules": {
+        "eslint/no-debugger": "error",
+        "eslint/no-dupe-keys": "error",
+        "typescript/ban-ts-comment": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-explicit-any": "error",
+        "unicorn/no-abusive-eslint-disable": "warn"
+      }
+    },
+    "essential": {
+      "plugins": [
+        "eslint",
+        "unicorn",
+        "typescript",
+        "oxc"
+      ],
+      "categories": {
+        "correctness": "off",
+        "suspicious": "off",
+        "pedantic": "off",
+        "perf": "off",
+        "style": "off",
+        "restriction": "off",
+        "nursery": "off"
+      },
+      "options": {
+        "typeAware": true,
+        "typeCheck": false
+      },
+      "rules": {
+        "eslint/no-debugger": "error",
+        "eslint/no-dupe-keys": "error",
+        "typescript/await-thenable": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-floating-promises": [
+          "error",
+          {
+            "ignoreVoid": true
+          }
+        ]
+      }
+    },
+    "essential+ai": {
+      "plugins": [
+        "eslint",
+        "unicorn",
+        "typescript",
+        "oxc"
+      ],
+      "categories": {
+        "correctness": "off",
+        "suspicious": "off",
+        "pedantic": "off",
+        "perf": "off",
+        "style": "off",
+        "restriction": "off",
+        "nursery": "off"
+      },
+      "options": {
+        "typeAware": true,
+        "typeCheck": false
+      },
+      "rules": {
+        "eslint/no-debugger": "error",
+        "eslint/no-dupe-keys": "error",
+        "typescript/await-thenable": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-floating-promises": [
+          "error",
+          {
+            "ignoreVoid": true
+          }
+        ],
+        "typescript/no-unsafe-type-assertion": "warn",
+        "unicorn/no-abusive-eslint-disable": "warn"
+      }
+    },
+    "recommended": {
+      "plugins": [
+        "eslint",
+        "unicorn",
+        "typescript",
+        "oxc"
+      ],
+      "categories": {
+        "correctness": "off",
+        "suspicious": "off",
+        "pedantic": "off",
+        "perf": "off",
+        "style": "off",
+        "restriction": "off",
+        "nursery": "off"
+      },
+      "options": {
+        "typeAware": true,
+        "typeCheck": false
+      },
+      "rules": {
+        "eslint/constructor-super": "error",
+        "eslint/curly": "off",
+        "eslint/for-direction": "error",
+        "eslint/getter-return": "error",
+        "eslint/no-array-constructor": "error",
+        "eslint/no-async-promise-executor": "error",
+        "eslint/no-case-declarations": "error",
+        "eslint/no-class-assign": "error",
+        "eslint/no-compare-neg-zero": "error",
+        "eslint/no-cond-assign": "error",
+        "eslint/no-const-assign": "error",
+        "eslint/no-constant-binary-expression": "error",
+        "eslint/no-constant-condition": "error",
+        "eslint/no-control-regex": "error",
+        "eslint/no-debugger": "error",
+        "eslint/no-delete-var": "error",
+        "eslint/no-dupe-class-members": "error",
+        "eslint/no-dupe-else-if": "error",
+        "eslint/no-dupe-keys": "error",
+        "eslint/no-duplicate-case": "error",
+        "eslint/no-empty": "error",
+        "eslint/no-empty-character-class": "error",
+        "eslint/no-empty-pattern": "error",
+        "eslint/no-empty-static-block": "error",
+        "eslint/no-ex-assign": "error",
+        "eslint/no-extra-boolean-cast": "error",
+        "eslint/no-fallthrough": "error",
+        "eslint/no-func-assign": "error",
+        "eslint/no-global-assign": "error",
+        "eslint/no-implied-eval": "off",
+        "eslint/no-import-assign": "error",
+        "eslint/no-invalid-regexp": "error",
+        "eslint/no-irregular-whitespace": "error",
+        "eslint/no-loss-of-precision": "error",
+        "eslint/no-misleading-character-class": "error",
+        "eslint/no-new-native-nonconstructor": "error",
+        "eslint/no-nonoctal-decimal-escape": "error",
+        "eslint/no-obj-calls": "error",
+        "eslint/no-prototype-builtins": "error",
+        "eslint/no-redeclare": "error",
+        "eslint/no-regex-spaces": "error",
+        "eslint/no-self-assign": "error",
+        "eslint/no-setter-return": "error",
+        "eslint/no-shadow-restricted-names": "error",
+        "eslint/no-sparse-arrays": "error",
+        "eslint/no-this-before-super": "error",
+        "eslint/no-throw-literal": "off",
+        "eslint/no-unassigned-vars": "error",
+        "eslint/no-undef": "error",
+        "eslint/no-unexpected-multiline": "off",
+        "eslint/no-unreachable": "error",
+        "eslint/no-unsafe-finally": "error",
+        "eslint/no-unsafe-negation": "error",
+        "eslint/no-unsafe-optional-chaining": "error",
+        "eslint/no-unused-expressions": "error",
+        "eslint/no-unused-labels": "error",
+        "eslint/no-unused-private-class-members": "error",
+        "eslint/no-unused-vars": [
+          "error",
+          {
+            "args": "after-used",
+            "caughtErrors": "all",
+            "vars": "all",
+            "reportVarsOnlyUsedAsTypes": true
+          }
+        ],
+        "eslint/no-useless-assignment": "error",
+        "eslint/no-useless-backreference": "error",
+        "eslint/no-useless-catch": "error",
+        "eslint/no-useless-escape": "error",
+        "eslint/no-with": "error",
+        "eslint/prefer-promise-reject-errors": "off",
+        "eslint/preserve-caught-error": "error",
+        "eslint/require-await": "off",
+        "eslint/require-yield": "error",
+        "eslint/use-isnan": "error",
+        "eslint/valid-typeof": "error",
+        "setup/no-octal": "error",
+        "typescript/await-thenable": "error",
+        "typescript/ban-ts-comment": "error",
+        "typescript/no-array-delete": "error",
+        "typescript/no-base-to-string": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-duplicate-type-constituents": "error",
+        "typescript/no-empty-object-type": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-extra-non-null-assertion": "error",
+        "typescript/no-floating-promises": "error",
+        "typescript/no-for-in-array": "error",
+        "typescript/no-implied-eval": "error",
+        "typescript/no-misused-new": "error",
+        "typescript/no-misused-promises": "error",
+        "typescript/no-namespace": "error",
+        "typescript/no-non-null-asserted-optional-chain": "error",
+        "typescript/no-redundant-type-constituents": "error",
+        "typescript/no-require-imports": "error",
+        "typescript/no-this-alias": "error",
+        "typescript/no-unnecessary-type-assertion": "error",
+        "typescript/no-unnecessary-type-constraint": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-declaration-merging": "error",
+        "typescript/no-unsafe-enum-comparison": "error",
+        "typescript/no-unsafe-function-type": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error",
+        "typescript/no-unsafe-unary-minus": "error",
+        "typescript/no-wrapper-object-types": "error",
+        "typescript/only-throw-error": "error",
+        "typescript/prefer-as-const": "error",
+        "typescript/prefer-namespace-keyword": "error",
+        "typescript/prefer-promise-reject-errors": "error",
+        "typescript/require-await": "error",
+        "typescript/restrict-plus-operands": "error",
+        "typescript/restrict-template-expressions": "error",
+        "typescript/triple-slash-reference": "error",
+        "typescript/unbound-method": "error",
+        "unicorn/empty-brace-spaces": "off",
+        "unicorn/no-nested-ternary": "off",
+        "unicorn/number-literal-case": "off"
+      },
+      "overrides": [
+        {
+          "files": [
+            "**/*.ts",
+            "**/*.tsx",
+            "**/*.mts",
+            "**/*.cts"
+          ],
+          "rules": {
+            "eslint/constructor-super": "off",
+            "eslint/getter-return": "off",
+            "eslint/no-class-assign": "off",
+            "eslint/no-const-assign": "off",
+            "eslint/no-dupe-class-members": "off",
+            "eslint/no-dupe-keys": "off",
+            "eslint/no-func-assign": "off",
+            "eslint/no-import-assign": "off",
+            "eslint/no-new-native-nonconstructor": "off",
+            "eslint/no-obj-calls": "off",
+            "eslint/no-redeclare": "off",
+            "eslint/no-setter-return": "off",
+            "eslint/no-this-before-super": "off",
+            "eslint/no-undef": "off",
+            "eslint/no-unreachable": "off",
+            "eslint/no-unsafe-negation": "off",
+            "eslint/no-var": "error",
+            "eslint/no-with": "off",
+            "eslint/prefer-const": "error",
+            "eslint/prefer-rest-params": "error",
+            "eslint/prefer-spread": "error"
+          }
+        }
+      ],
+      "jsPlugins": [
+        "oxlint-config-setup/compat"
+      ]
+    },
+    "recommended+ai": {
+      "plugins": [
+        "eslint",
+        "unicorn",
+        "typescript",
+        "oxc"
+      ],
+      "categories": {
+        "correctness": "off",
+        "suspicious": "off",
+        "pedantic": "off",
+        "perf": "off",
+        "style": "off",
+        "restriction": "off",
+        "nursery": "off"
+      },
+      "options": {
+        "typeAware": true,
+        "typeCheck": false
+      },
+      "rules": {
+        "eslint/constructor-super": "error",
+        "eslint/curly": "off",
+        "eslint/for-direction": "error",
+        "eslint/getter-return": "error",
+        "eslint/no-array-constructor": "error",
+        "eslint/no-async-promise-executor": "error",
+        "eslint/no-case-declarations": "error",
+        "eslint/no-class-assign": "error",
+        "eslint/no-compare-neg-zero": "error",
+        "eslint/no-cond-assign": "error",
+        "eslint/no-const-assign": "error",
+        "eslint/no-constant-binary-expression": "error",
+        "eslint/no-constant-condition": "error",
+        "eslint/no-control-regex": "error",
+        "eslint/no-debugger": "error",
+        "eslint/no-delete-var": "error",
+        "eslint/no-dupe-class-members": "error",
+        "eslint/no-dupe-else-if": "error",
+        "eslint/no-dupe-keys": "error",
+        "eslint/no-duplicate-case": "error",
+        "eslint/no-empty": "error",
+        "eslint/no-empty-character-class": "error",
+        "eslint/no-empty-pattern": "error",
+        "eslint/no-empty-static-block": "error",
+        "eslint/no-ex-assign": "error",
+        "eslint/no-extra-boolean-cast": "error",
+        "eslint/no-fallthrough": "error",
+        "eslint/no-func-assign": "error",
+        "eslint/no-global-assign": "error",
+        "eslint/no-implied-eval": "off",
+        "eslint/no-import-assign": "error",
+        "eslint/no-invalid-regexp": "error",
+        "eslint/no-irregular-whitespace": "error",
+        "eslint/no-loss-of-precision": "error",
+        "eslint/no-misleading-character-class": "error",
+        "eslint/no-new-native-nonconstructor": "error",
+        "eslint/no-nonoctal-decimal-escape": "error",
+        "eslint/no-obj-calls": "error",
+        "eslint/no-prototype-builtins": "error",
+        "eslint/no-redeclare": "error",
+        "eslint/no-regex-spaces": "error",
+        "eslint/no-self-assign": "error",
+        "eslint/no-setter-return": "error",
+        "eslint/no-shadow-restricted-names": "error",
+        "eslint/no-sparse-arrays": "error",
+        "eslint/no-this-before-super": "error",
+        "eslint/no-throw-literal": "off",
+        "eslint/no-unassigned-vars": "error",
+        "eslint/no-undef": "error",
+        "eslint/no-unexpected-multiline": "off",
+        "eslint/no-unreachable": "error",
+        "eslint/no-unsafe-finally": "error",
+        "eslint/no-unsafe-negation": "error",
+        "eslint/no-unsafe-optional-chaining": "error",
+        "eslint/no-unused-expressions": "error",
+        "eslint/no-unused-labels": "error",
+        "eslint/no-unused-private-class-members": "error",
+        "eslint/no-unused-vars": [
+          "error",
+          {
+            "args": "after-used",
+            "caughtErrors": "all",
+            "vars": "all",
+            "reportVarsOnlyUsedAsTypes": true
+          }
+        ],
+        "eslint/no-useless-assignment": "error",
+        "eslint/no-useless-backreference": "error",
+        "eslint/no-useless-catch": "error",
+        "eslint/no-useless-escape": "error",
+        "eslint/no-with": "error",
+        "eslint/prefer-promise-reject-errors": "off",
+        "eslint/preserve-caught-error": "error",
+        "eslint/require-await": "off",
+        "eslint/require-yield": "error",
+        "eslint/use-isnan": "error",
+        "eslint/valid-typeof": "error",
+        "setup/no-octal": "error",
+        "typescript/await-thenable": "error",
+        "typescript/ban-ts-comment": "error",
+        "typescript/no-array-delete": "error",
+        "typescript/no-base-to-string": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-duplicate-type-constituents": "error",
+        "typescript/no-empty-object-type": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-extra-non-null-assertion": "error",
+        "typescript/no-floating-promises": "error",
+        "typescript/no-for-in-array": "error",
+        "typescript/no-implied-eval": "error",
+        "typescript/no-misused-new": "error",
+        "typescript/no-misused-promises": "error",
+        "typescript/no-namespace": "error",
+        "typescript/no-non-null-asserted-optional-chain": "error",
+        "typescript/no-redundant-type-constituents": "error",
+        "typescript/no-require-imports": "error",
+        "typescript/no-this-alias": "error",
+        "typescript/no-unnecessary-type-assertion": "error",
+        "typescript/no-unnecessary-type-constraint": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-declaration-merging": "error",
+        "typescript/no-unsafe-enum-comparison": "error",
+        "typescript/no-unsafe-function-type": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error",
+        "typescript/no-unsafe-type-assertion": "warn",
+        "typescript/no-unsafe-unary-minus": "error",
+        "typescript/no-wrapper-object-types": "error",
+        "typescript/only-throw-error": "error",
+        "typescript/prefer-as-const": "error",
+        "typescript/prefer-namespace-keyword": "error",
+        "typescript/prefer-promise-reject-errors": "error",
+        "typescript/require-await": "error",
+        "typescript/restrict-plus-operands": "error",
+        "typescript/restrict-template-expressions": "error",
+        "typescript/triple-slash-reference": "error",
+        "typescript/unbound-method": "error",
+        "unicorn/empty-brace-spaces": "off",
+        "unicorn/no-abusive-eslint-disable": "warn",
+        "unicorn/no-nested-ternary": "off",
+        "unicorn/number-literal-case": "off"
+      },
+      "overrides": [
+        {
+          "files": [
+            "**/*.ts",
+            "**/*.tsx",
+            "**/*.mts",
+            "**/*.cts"
+          ],
+          "rules": {
+            "eslint/constructor-super": "off",
+            "eslint/getter-return": "off",
+            "eslint/no-class-assign": "off",
+            "eslint/no-const-assign": "off",
+            "eslint/no-dupe-class-members": "off",
+            "eslint/no-dupe-keys": "off",
+            "eslint/no-func-assign": "off",
+            "eslint/no-import-assign": "off",
+            "eslint/no-new-native-nonconstructor": "off",
+            "eslint/no-obj-calls": "off",
+            "eslint/no-redeclare": "off",
+            "eslint/no-setter-return": "off",
+            "eslint/no-this-before-super": "off",
+            "eslint/no-undef": "off",
+            "eslint/no-unreachable": "off",
+            "eslint/no-unsafe-negation": "off",
+            "eslint/no-var": "error",
+            "eslint/no-with": "off",
+            "eslint/prefer-const": "error",
+            "eslint/prefer-rest-params": "error",
+            "eslint/prefer-spread": "error"
+          }
+        }
+      ],
+      "jsPlugins": [
+        "oxlint-config-setup/compat"
+      ]
+    },
+    "strict": {
+      "plugins": [
+        "eslint",
+        "unicorn",
+        "typescript",
+        "oxc"
+      ],
+      "categories": {
+        "correctness": "off",
+        "suspicious": "off",
+        "pedantic": "off",
+        "perf": "off",
+        "style": "off",
+        "restriction": "off",
+        "nursery": "off"
+      },
+      "options": {
+        "typeAware": true,
+        "typeCheck": false
+      },
+      "rules": {
+        "eslint/constructor-super": "error",
+        "eslint/curly": "off",
+        "eslint/for-direction": "error",
+        "eslint/getter-return": "error",
+        "eslint/no-array-constructor": "error",
+        "eslint/no-async-promise-executor": "error",
+        "eslint/no-case-declarations": "error",
+        "eslint/no-class-assign": "error",
+        "eslint/no-compare-neg-zero": "error",
+        "eslint/no-cond-assign": "error",
+        "eslint/no-const-assign": "error",
+        "eslint/no-constant-binary-expression": "error",
+        "eslint/no-constant-condition": "error",
+        "eslint/no-control-regex": "error",
+        "eslint/no-debugger": "error",
+        "eslint/no-delete-var": "error",
+        "eslint/no-dupe-class-members": "error",
+        "eslint/no-dupe-else-if": "error",
+        "eslint/no-dupe-keys": "error",
+        "eslint/no-duplicate-case": "error",
+        "eslint/no-empty": "error",
+        "eslint/no-empty-character-class": "error",
+        "eslint/no-empty-pattern": "error",
+        "eslint/no-empty-static-block": "error",
+        "eslint/no-ex-assign": "error",
+        "eslint/no-extra-boolean-cast": "error",
+        "eslint/no-fallthrough": "error",
+        "eslint/no-func-assign": "error",
+        "eslint/no-global-assign": "error",
+        "eslint/no-implied-eval": "off",
+        "eslint/no-import-assign": "error",
+        "eslint/no-invalid-regexp": "error",
+        "eslint/no-irregular-whitespace": "error",
+        "eslint/no-loss-of-precision": "error",
+        "eslint/no-misleading-character-class": "error",
+        "eslint/no-new-native-nonconstructor": "error",
+        "eslint/no-nonoctal-decimal-escape": "error",
+        "eslint/no-obj-calls": "error",
+        "eslint/no-prototype-builtins": "error",
+        "eslint/no-redeclare": "error",
+        "eslint/no-regex-spaces": "error",
+        "eslint/no-self-assign": "error",
+        "eslint/no-setter-return": "error",
+        "eslint/no-shadow-restricted-names": "error",
+        "eslint/no-sparse-arrays": "error",
+        "eslint/no-this-before-super": "error",
+        "eslint/no-throw-literal": "off",
+        "eslint/no-unassigned-vars": "error",
+        "eslint/no-undef": "error",
+        "eslint/no-unexpected-multiline": "off",
+        "eslint/no-unreachable": "error",
+        "eslint/no-unsafe-finally": "error",
+        "eslint/no-unsafe-negation": "error",
+        "eslint/no-unsafe-optional-chaining": "error",
+        "eslint/no-unused-expressions": "error",
+        "eslint/no-unused-labels": "error",
+        "eslint/no-unused-private-class-members": "error",
+        "eslint/no-unused-vars": [
+          "error",
+          {
+            "args": "after-used",
+            "caughtErrors": "all",
+            "vars": "all",
+            "reportVarsOnlyUsedAsTypes": true
+          }
+        ],
+        "eslint/no-useless-assignment": "error",
+        "eslint/no-useless-backreference": "error",
+        "eslint/no-useless-catch": "error",
+        "eslint/no-useless-constructor": "error",
+        "eslint/no-useless-escape": "error",
+        "eslint/no-with": "error",
+        "eslint/prefer-promise-reject-errors": "off",
+        "eslint/preserve-caught-error": "error",
+        "eslint/require-await": "off",
+        "eslint/require-yield": "error",
+        "eslint/use-isnan": "error",
+        "eslint/valid-typeof": "error",
+        "setup/no-octal": "error",
+        "typescript/await-thenable": "error",
+        "typescript/ban-ts-comment": [
+          "error",
+          {
+            "minimumDescriptionLength": 10
+          }
+        ],
+        "typescript/no-array-delete": "error",
+        "typescript/no-base-to-string": "error",
+        "typescript/no-confusing-void-expression": "error",
+        "typescript/no-deprecated": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-duplicate-type-constituents": "error",
+        "typescript/no-dynamic-delete": "error",
+        "typescript/no-empty-object-type": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-extra-non-null-assertion": "error",
+        "typescript/no-extraneous-class": "error",
+        "typescript/no-floating-promises": "error",
+        "typescript/no-for-in-array": "error",
+        "typescript/no-generated-empty-object-type": "error",
+        "typescript/no-implied-eval": "error",
+        "typescript/no-invalid-void-type": "error",
+        "typescript/no-meaningless-void-operator": "error",
+        "typescript/no-misused-new": "error",
+        "typescript/no-misused-promises": "error",
+        "typescript/no-misused-spread": "error",
+        "typescript/no-mixed-enums": "error",
+        "typescript/no-namespace": "error",
+        "typescript/no-non-null-asserted-nullish-coalescing": "error",
+        "typescript/no-non-null-asserted-optional-chain": "error",
+        "typescript/no-non-null-assertion": "error",
+        "typescript/no-redundant-type-constituents": "error",
+        "typescript/no-require-imports": "error",
+        "typescript/no-this-alias": "error",
+        "typescript/no-unnecessary-boolean-literal-compare": "error",
+        "typescript/no-unnecessary-condition": "error",
+        "typescript/no-unnecessary-template-expression": "error",
+        "typescript/no-unnecessary-type-arguments": "error",
+        "typescript/no-unnecessary-type-assertion": "error",
+        "typescript/no-unnecessary-type-constraint": "error",
+        "typescript/no-unnecessary-type-conversion": "error",
+        "typescript/no-unnecessary-type-parameters": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-class-instance-assignment": "error",
+        "typescript/no-unsafe-declaration-merging": "error",
+        "typescript/no-unsafe-enum-assignment": "error",
+        "typescript/no-unsafe-enum-comparison": "error",
+        "typescript/no-unsafe-function-type": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error",
+        "typescript/no-unsafe-unary-minus": "error",
+        "typescript/no-useless-default-assignment": "error",
+        "typescript/no-wrapper-object-types": "error",
+        "typescript/only-throw-error": "error",
+        "typescript/prefer-as-const": "error",
+        "typescript/prefer-literal-enum-member": "error",
+        "typescript/prefer-namespace-keyword": "error",
+        "typescript/prefer-promise-reject-errors": "error",
+        "typescript/prefer-reduce-type-parameter": "error",
+        "typescript/prefer-return-this-type": "error",
+        "typescript/related-getter-setter-pairs": "error",
+        "typescript/require-await": "error",
+        "typescript/restrict-plus-operands": [
+          "error",
+          {
+            "allowAny": false,
+            "allowBoolean": false,
+            "allowNullish": false,
+            "allowNumberAndString": false,
+            "allowRegExp": false
+          }
+        ],
+        "typescript/restrict-template-expressions": [
+          "error",
+          {
+            "allowAny": false,
+            "allowBoolean": false,
+            "allowNever": false,
+            "allowNullish": false,
+            "allowNumber": false,
+            "allowRegExp": false
+          }
+        ],
+        "typescript/return-await": [
+          "error",
+          "error-handling-correctness-only"
+        ],
+        "typescript/triple-slash-reference": "error",
+        "typescript/unbound-method": "error",
+        "typescript/unified-signatures": "error",
+        "typescript/use-unknown-in-catch-callback-variable": "error",
+        "unicorn/empty-brace-spaces": "off",
+        "unicorn/no-nested-ternary": "off",
+        "unicorn/number-literal-case": "off"
+      },
+      "overrides": [
+        {
+          "files": [
+            "**/*.ts",
+            "**/*.tsx",
+            "**/*.mts",
+            "**/*.cts"
+          ],
+          "rules": {
+            "eslint/constructor-super": "off",
+            "eslint/getter-return": "off",
+            "eslint/no-class-assign": "off",
+            "eslint/no-const-assign": "off",
+            "eslint/no-dupe-class-members": "off",
+            "eslint/no-dupe-keys": "off",
+            "eslint/no-func-assign": "off",
+            "eslint/no-import-assign": "off",
+            "eslint/no-new-native-nonconstructor": "off",
+            "eslint/no-obj-calls": "off",
+            "eslint/no-redeclare": "off",
+            "eslint/no-setter-return": "off",
+            "eslint/no-this-before-super": "off",
+            "eslint/no-undef": "off",
+            "eslint/no-unreachable": "off",
+            "eslint/no-unsafe-negation": "off",
+            "eslint/no-var": "error",
+            "eslint/no-with": "off",
+            "eslint/prefer-const": "error",
+            "eslint/prefer-rest-params": "error",
+            "eslint/prefer-spread": "error"
+          }
+        }
+      ],
+      "jsPlugins": [
+        "oxlint-config-setup/compat"
+      ]
+    },
+    "strict+ai": {
+      "plugins": [
+        "eslint",
+        "unicorn",
+        "typescript",
+        "oxc"
+      ],
+      "categories": {
+        "correctness": "off",
+        "suspicious": "off",
+        "pedantic": "off",
+        "perf": "off",
+        "style": "off",
+        "restriction": "off",
+        "nursery": "off"
+      },
+      "options": {
+        "typeAware": true,
+        "typeCheck": false
+      },
+      "rules": {
+        "eslint/constructor-super": "error",
+        "eslint/curly": "off",
+        "eslint/for-direction": "error",
+        "eslint/getter-return": "error",
+        "eslint/no-array-constructor": "error",
+        "eslint/no-async-promise-executor": "error",
+        "eslint/no-case-declarations": "error",
+        "eslint/no-class-assign": "error",
+        "eslint/no-compare-neg-zero": "error",
+        "eslint/no-cond-assign": "error",
+        "eslint/no-const-assign": "error",
+        "eslint/no-constant-binary-expression": "error",
+        "eslint/no-constant-condition": "error",
+        "eslint/no-control-regex": "error",
+        "eslint/no-debugger": "error",
+        "eslint/no-delete-var": "error",
+        "eslint/no-dupe-class-members": "error",
+        "eslint/no-dupe-else-if": "error",
+        "eslint/no-dupe-keys": "error",
+        "eslint/no-duplicate-case": "error",
+        "eslint/no-empty": "error",
+        "eslint/no-empty-character-class": "error",
+        "eslint/no-empty-pattern": "error",
+        "eslint/no-empty-static-block": "error",
+        "eslint/no-ex-assign": "error",
+        "eslint/no-extra-boolean-cast": "error",
+        "eslint/no-fallthrough": "error",
+        "eslint/no-func-assign": "error",
+        "eslint/no-global-assign": "error",
+        "eslint/no-implied-eval": "off",
+        "eslint/no-import-assign": "error",
+        "eslint/no-invalid-regexp": "error",
+        "eslint/no-irregular-whitespace": "error",
+        "eslint/no-loss-of-precision": "error",
+        "eslint/no-misleading-character-class": "error",
+        "eslint/no-new-native-nonconstructor": "error",
+        "eslint/no-nonoctal-decimal-escape": "error",
+        "eslint/no-obj-calls": "error",
+        "eslint/no-prototype-builtins": "error",
+        "eslint/no-redeclare": "error",
+        "eslint/no-regex-spaces": "error",
+        "eslint/no-self-assign": "error",
+        "eslint/no-setter-return": "error",
+        "eslint/no-shadow-restricted-names": "error",
+        "eslint/no-sparse-arrays": "error",
+        "eslint/no-this-before-super": "error",
+        "eslint/no-throw-literal": "off",
+        "eslint/no-unassigned-vars": "error",
+        "eslint/no-undef": "error",
+        "eslint/no-unexpected-multiline": "off",
+        "eslint/no-unreachable": "error",
+        "eslint/no-unsafe-finally": "error",
+        "eslint/no-unsafe-negation": "error",
+        "eslint/no-unsafe-optional-chaining": "error",
+        "eslint/no-unused-expressions": "error",
+        "eslint/no-unused-labels": "error",
+        "eslint/no-unused-private-class-members": "error",
+        "eslint/no-unused-vars": [
+          "error",
+          {
+            "args": "after-used",
+            "caughtErrors": "all",
+            "vars": "all",
+            "reportVarsOnlyUsedAsTypes": true
+          }
+        ],
+        "eslint/no-useless-assignment": "error",
+        "eslint/no-useless-backreference": "error",
+        "eslint/no-useless-catch": "error",
+        "eslint/no-useless-constructor": "error",
+        "eslint/no-useless-escape": "error",
+        "eslint/no-with": "error",
+        "eslint/prefer-promise-reject-errors": "off",
+        "eslint/preserve-caught-error": "error",
+        "eslint/require-await": "off",
+        "eslint/require-yield": "error",
+        "eslint/use-isnan": "error",
+        "eslint/valid-typeof": "error",
+        "setup/no-octal": "error",
+        "typescript/await-thenable": "error",
+        "typescript/ban-ts-comment": [
+          "error",
+          {
+            "minimumDescriptionLength": 10
+          }
+        ],
+        "typescript/no-array-delete": "error",
+        "typescript/no-base-to-string": "error",
+        "typescript/no-confusing-void-expression": "error",
+        "typescript/no-deprecated": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-duplicate-type-constituents": "error",
+        "typescript/no-dynamic-delete": "error",
+        "typescript/no-empty-object-type": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-extra-non-null-assertion": "error",
+        "typescript/no-extraneous-class": "error",
+        "typescript/no-floating-promises": "error",
+        "typescript/no-for-in-array": "error",
+        "typescript/no-generated-empty-object-type": "error",
+        "typescript/no-implied-eval": "error",
+        "typescript/no-invalid-void-type": "error",
+        "typescript/no-meaningless-void-operator": "error",
+        "typescript/no-misused-new": "error",
+        "typescript/no-misused-promises": "error",
+        "typescript/no-misused-spread": "error",
+        "typescript/no-mixed-enums": "error",
+        "typescript/no-namespace": "error",
+        "typescript/no-non-null-asserted-nullish-coalescing": "error",
+        "typescript/no-non-null-asserted-optional-chain": "error",
+        "typescript/no-non-null-assertion": "error",
+        "typescript/no-redundant-type-constituents": "error",
+        "typescript/no-require-imports": "error",
+        "typescript/no-this-alias": "error",
+        "typescript/no-unnecessary-boolean-literal-compare": "error",
+        "typescript/no-unnecessary-condition": "error",
+        "typescript/no-unnecessary-template-expression": "error",
+        "typescript/no-unnecessary-type-arguments": "error",
+        "typescript/no-unnecessary-type-assertion": "error",
+        "typescript/no-unnecessary-type-constraint": "error",
+        "typescript/no-unnecessary-type-conversion": "error",
+        "typescript/no-unnecessary-type-parameters": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-class-instance-assignment": "error",
+        "typescript/no-unsafe-declaration-merging": "error",
+        "typescript/no-unsafe-enum-assignment": "error",
+        "typescript/no-unsafe-enum-comparison": "error",
+        "typescript/no-unsafe-function-type": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error",
+        "typescript/no-unsafe-type-assertion": "warn",
+        "typescript/no-unsafe-unary-minus": "error",
+        "typescript/no-useless-default-assignment": "error",
+        "typescript/no-wrapper-object-types": "error",
+        "typescript/only-throw-error": "error",
+        "typescript/prefer-as-const": "error",
+        "typescript/prefer-literal-enum-member": "error",
+        "typescript/prefer-namespace-keyword": "error",
+        "typescript/prefer-promise-reject-errors": "error",
+        "typescript/prefer-reduce-type-parameter": "error",
+        "typescript/prefer-return-this-type": "error",
+        "typescript/related-getter-setter-pairs": "error",
+        "typescript/require-await": "error",
+        "typescript/restrict-plus-operands": [
+          "error",
+          {
+            "allowAny": false,
+            "allowBoolean": false,
+            "allowNullish": false,
+            "allowNumberAndString": false,
+            "allowRegExp": false
+          }
+        ],
+        "typescript/restrict-template-expressions": [
+          "error",
+          {
+            "allowAny": false,
+            "allowBoolean": false,
+            "allowNever": false,
+            "allowNullish": false,
+            "allowNumber": false,
+            "allowRegExp": false
+          }
+        ],
+        "typescript/return-await": [
+          "error",
+          "error-handling-correctness-only"
+        ],
+        "typescript/triple-slash-reference": "error",
+        "typescript/unbound-method": "error",
+        "typescript/unified-signatures": "error",
+        "typescript/use-unknown-in-catch-callback-variable": "error",
+        "unicorn/empty-brace-spaces": "off",
+        "unicorn/no-abusive-eslint-disable": "warn",
+        "unicorn/no-nested-ternary": "off",
+        "unicorn/number-literal-case": "off"
+      },
+      "overrides": [
+        {
+          "files": [
+            "**/*.ts",
+            "**/*.tsx",
+            "**/*.mts",
+            "**/*.cts"
+          ],
+          "rules": {
+            "eslint/constructor-super": "off",
+            "eslint/getter-return": "off",
+            "eslint/no-class-assign": "off",
+            "eslint/no-const-assign": "off",
+            "eslint/no-dupe-class-members": "off",
+            "eslint/no-dupe-keys": "off",
+            "eslint/no-func-assign": "off",
+            "eslint/no-import-assign": "off",
+            "eslint/no-new-native-nonconstructor": "off",
+            "eslint/no-obj-calls": "off",
+            "eslint/no-redeclare": "off",
+            "eslint/no-setter-return": "off",
+            "eslint/no-this-before-super": "off",
+            "eslint/no-undef": "off",
+            "eslint/no-unreachable": "off",
+            "eslint/no-unsafe-negation": "off",
+            "eslint/no-var": "error",
+            "eslint/no-with": "off",
+            "eslint/prefer-const": "error",
+            "eslint/prefer-rest-params": "error",
+            "eslint/prefer-spread": "error"
+          }
+        }
+      ],
+      "jsPlugins": [
+        "oxlint-config-setup/compat"
+      ]
+    }
+  },
+  "domains": [
+    {
+      "files": [
+        "src/**/*.{js,jsx,ts,tsx}"
+      ],
+      "rules": {
+        "jsx-a11y/alt-text": "error",
+        "react/error-boundaries": "error",
+        "react/exhaustive-deps": "warn",
+        "react/globals": "error",
+        "react/immutability": "error",
+        "react/incompatible-library": "warn",
+        "react/jsx-key": "error",
+        "react/preserve-manual-memoization": "error",
+        "react/purity": "error",
+        "react/refs": "error",
+        "react/rules-of-hooks": "error",
+        "react/set-state-in-effect": "error",
+        "react/set-state-in-render": "error",
+        "react/static-components": "error",
+        "react/unsupported-syntax": "warn",
+        "react/use-memo": "error"
+      },
+      "plugins": [
+        "react",
+        "jsx-a11y"
+      ]
+    },
+    {
+      "files": [
+        "server/**/*.ts"
+      ],
+      "rules": {
+        "node/no-exports-assign": "error"
+      },
+      "plugins": [
+        "node"
+      ]
+    },
+    {
+      "files": [
+        "**/*.test.ts"
+      ],
+      "rules": {
+        "jest/no-focused-tests": "off",
+        "unicorn/no-abusive-eslint-disable": "warn",
+        "vitest/no-focused-tests": "error"
+      },
+      "plugins": [
+        "vitest",
+        "jest"
+      ]
+    },
+    {
+      "files": [
+        "**/*.spec.ts"
+      ],
+      "rules": {
+        "jest/no-focused-tests": "error",
+        "vitest/no-focused-tests": "off"
+      },
+      "plugins": [
+        "jest",
+        "vitest"
+      ]
+    }
+  ]
+}

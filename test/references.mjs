@@ -43,8 +43,9 @@ function checkPresets(dir) {
   for (const preset of [...levels, "syntax"]) {
     const ceiling = levels.indexOf(preset === "syntax" ? "recommended" : preset);
     const upstream = preset === "recommended" || preset === "strict";
-    const active = cases.filter(([level, , id, engine]) => (!upstream || !id.startsWith("eslint/")) &&
+    const active = cases.filter(([level, , , engine]) =>
       levels.indexOf(level) <= ceiling && (preset !== "syntax" || engine === "syntax"));
+    if (upstream) active.push(["recommended", "keys.cjs", "eslint/no-undef", "syntax", 1]);
     if (preset === "strict") active.push(["strict", "orders.mts", "typescript/return-await", "typed", 7]);
     const expected = active.map(([, file, id]) => diagnostic(`${app}/${file}`, id));
     const lineByDiagnostic = new Map(active.map(([, file, id, , line]) =>
@@ -97,6 +98,10 @@ function checkScopes(dir) {
     ["service.jest.test.js", "no-unsafe-call"], ["service.jest.test.js", "no-unsafe-member-access"],
     ["view.test.jsx", "no-unsafe-return"], ["view.test.jsx", "no-unsafe-call"], ["view.test.jsx", "no-unsafe-member-access"],
   ].map(([file, rule]) => diagnostic("scopes/" + file, "typescript/" + rule));
+  // This fixture has no declarations for the Node and test-runner globals.
+  for (const file of ["fixed.cjs", "service.cjs", "fixed.jest.test.js", "service.jest.test.js", "fixed.test.jsx", "view.test.jsx"]) {
+    jsBaseline.push(diagnostic("scopes/" + file, "eslint/no-undef"));
+  }
   checkLint(dir, jsBaseline, ["scopes"]);
   config(dir, { scopes });
   checkLint(dir, [...jsBaseline, ...core, diagnostic(view, "vitest/no-focused-tests")], ["scopes"]);
@@ -109,6 +114,7 @@ function checkScopes(dir) {
   checkLint(dir, [...jsBaseline, ...core, diagnostic(view, "jest/no-focused-tests")], ["scopes"]);
   config(dir, { scopes: [overlap, ...scopes] });
   checkLint(dir, [...jsBaseline, ...core, diagnostic(view, "vitest/no-focused-tests")], ["scopes"]);
+  config(dir, { scopes }, { env: { node: true } });
   checkLint(dir, [], ["--fix", "scopes/service.cjs"]);
   assert.match(readFileSync(join(dir, "scopes/service.cjs"), "utf8"), /module\.exports/);
 }

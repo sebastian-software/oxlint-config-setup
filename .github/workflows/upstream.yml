@@ -1,4 +1,4 @@
-name: Compare current typescript-eslint presets
+name: Compare current upstream presets
 on: workflow_dispatch
 permissions:
   contents: read
@@ -13,6 +13,6 @@ jobs:
         with:
           node-version: 24.22.3
       - run: pnpm install --frozen-lockfile
-      - run: pnpm add -DE @typescript-eslint/eslint-plugin@latest @typescript-eslint/parser@latest
+      - run: pnpm add -DE @eslint/js@latest @typescript-eslint/eslint-plugin@latest @typescript-eslint/parser@latest eslint-config-prettier@latest eslint-plugin-react-hooks@latest
       - run: pnpm run check:presets
       - run: pnpm test

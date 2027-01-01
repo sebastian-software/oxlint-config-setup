@@ -10,7 +10,7 @@ export function PresetPicker() {
   return <section className="picker-section" id="presets" aria-labelledby="preset-title">
     <div className="wrap">
       <div className="section-lead"><h2 id="preset-title">Choose your preset.</h2>
-        <p>Recommended and strict follow the type-checked presets in typescript-eslint 8.74.0.</p></div>
+        <p>The next release combines ESLint recommended with typescript-eslint. Both typed presets turn off formatter conflicts.</p></div>
       <div className="preset-switch" role="group" aria-label="Choose a preset">
         {names.map(key => <button key={key} type="button" aria-pressed={key === name} onClick={() => setName(key)}>
           {key}<span>{String(activeRules(key).length).padStart(2, "0")}</span>
