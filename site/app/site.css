@@ -119,4 +119,8 @@
     .preset-switch { grid-template-columns: 1fr 1fr; }
     .preset-detail, .proof { grid-template-columns: 1fr; gap: 20px; }
   }
+  @media (max-width: 460px) {
+    .mast-inner { flex-wrap: wrap; gap: 8px; padding-block: 10px; }
+    .mast nav { flex-wrap: wrap; column-gap: 16px; }
+  }
 }

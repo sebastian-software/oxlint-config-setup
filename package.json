@@ -5,13 +5,15 @@
   "description": "Curated, configurable Oxlint presets for TypeScript projects.",
   "packageManager": "pnpm@11.25.0",
   "files": [
-    "dist"
+    "dist",
+    "compat.js"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./compat": "./compat.js",
     "./essential.json": "./dist/essential.json",
     "./recommended.json": "./dist/recommended.json",
     "./strict.json": "./dist/strict.json",
@@ -24,8 +26,8 @@
     "site:dev": "pnpm run build && pnpm --dir site dev",
     "site:build": "pnpm run build && pnpm --dir site build",
     "site:preview": "pnpm --dir site preview",
-    "sync:presets": "node scripts/sync-upstream.mjs --write",
-    "check:presets": "node scripts/sync-upstream.mjs",
+    "sync:presets": "node scripts/sync-upstream.mjs --write && tsrs -p tsconfig.json && node scripts/factory-snapshots.mjs --write && node docs/research/2026-12-01-preset-comparison/sync-presets.mjs --write",
+    "check:presets": "node scripts/sync-upstream.mjs && tsrs -p tsconfig.json && node scripts/factory-snapshots.mjs && node docs/research/2026-12-01-preset-comparison/sync-presets.mjs && node test/matrix.mjs",
     "release:check": "node scripts/check-release.mjs"
   },
   "peerDependencies": {
@@ -38,9 +40,12 @@
     }
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@typescript-eslint/eslint-plugin": "8.74.0",
     "@typescript-eslint/parser": "8.74.0",
     "eslint": "10.15.0",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-react-hooks": "7.1.1",
     "oxlint": "1.95.0",
     "tsrs": "7.1.0-beta.tsrs6",
     "typescript": "6.0.3"

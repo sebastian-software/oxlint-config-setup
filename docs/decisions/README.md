@@ -13,7 +13,9 @@ An accepted record guides implementation. A proposed record has a named question
 | [0007](0007-core-rule-tiers.md) | Superseded by [0010](0010-upstream-preset-parity.md) | Select cumulative core rules using typescript-eslint 8.74.0 as a reference | Upstream membership, stability, or consumer behavior changes |
 | [0008](0008-domain-scopes.md) | Accepted | Assign framework rules and overlapping test files to explicit scopes | A new shared diagnostic or an Oxlint override change |
 | [0009](0009-ai-overlay-trial.md) | Accepted for trial | Warn on narrowing assertions and blanket lint suppressions | New repair evidence, counterexamples, or changed backend behavior |
-| [0010](0010-upstream-preset-parity.md) | Accepted | Mirror the upstream type-checked presets | A reference or native toolchain update |
+| [0010](0010-upstream-preset-parity.md) | Superseded by [0012](0012-composed-typed-presets.md) | Mirror the upstream type-checked presets | A reference or native toolchain update |
+| [0011](0011-react-hooks.md) | Accepted | Use native equivalents of Meta’s recommended Hooks rules and review option differences | A reference preset, native option schema or diagnostic changes |
+| [0012](0012-composed-typed-presets.md) | Accepted | Compose the ESLint base, TypeScript preset, and formatter policy | Upstream settings, adapter behavior, or Oxlint coverage changes |
 
 ## Maintaining a record
 

@@ -1,5 +1,5 @@
 import type { DummyRuleMap } from "oxlint";
-import { compatibilityRules, recommendedRules, strictChanges, typedRules } from "./upstream.generated.js";
+import { compatibilityRules, reactHooksRules, recommendedRules, strictChanges, typedRules } from "./upstream.generated.js";
 
 export type Preset = "essential" | "recommended" | "strict" | "syntax";
 export type Domain = "react" | "node" | "vitest" | "jest";
@@ -20,27 +20,27 @@ const essentialRules = {
   "typescript/no-floating-promises": ["error", { ignoreVoid: true }],
 } satisfies LocalRules;
 
-const domains = {
-  "react/jsx-key": "react",
-  "jsx-a11y/alt-text": "react",
-  "node/no-exports-assign": "node",
-  "vitest/no-focused-tests": "vitest",
-  "jest/no-focused-tests": "jest",
-} as const satisfies Record<string, Domain>;
+const domainRules = {
+  react: { ...reactHooksRules, "react/jsx-key": "error", "jsx-a11y/alt-text": "error" },
+  node: { "node/no-exports-assign": "error" },
+  vitest: { "vitest/no-focused-tests": "error" },
+  jest: { "jest/no-focused-tests": "error" },
+} as const satisfies Record<Domain, Partial<DummyRuleMap>>;
 
 const aiCatalog = {
   "typescript/no-unsafe-type-assertion": "warn",
   "unicorn/no-abusive-eslint-disable": "warn",
 } as const;
 
-export const catalog = { ...recommendedRules, ...strictChanges, ...syntaxRules, ...compatibilityRules, ...domains, ...aiCatalog };
+export const catalog = { ...recommendedRules, ...strictChanges, ...syntaxRules, ...compatibilityRules,
+  ...domainRules.react, ...domainRules.node, ...domainRules.vitest, ...domainRules.jest, ...aiCatalog };
 export type RuleId = keyof typeof catalog;
-type RuleSetting<Id extends string> = NonNullable<DummyRuleMap[Id extends `eslint/${infer Name}` ? Name : Id]>;
+type RuleSetting<Id extends string> = NonNullable<DummyRuleMap[Id extends "setup/no-octal" ? "no-debugger" : Id extends `eslint/${infer Name}` ? Name : Id]>;
 export type RuleValues = { [Id in RuleId]: RuleSetting<Id> };
 export type LocalRules = Partial<RuleValues>;
 
 export function domainFor(id: RuleId): Domain | undefined {
-  return Object.hasOwn(domains, id) ? domains[id as keyof typeof domains] : undefined;
+  return (Object.keys(domainRules) as Domain[]).find(domain => Object.hasOwn(domainRules[domain], id));
 }
 
 export function needsTypes(id: RuleId) {
@@ -48,7 +48,7 @@ export function needsTypes(id: RuleId) {
 }
 
 export function rulesFor(preset: Preset, domain?: Domain): LocalRules {
-  if (domain) return Object.fromEntries(Object.entries(domains).filter(([, owner]) => domain === owner).map(([id]) => [id, "error"]));
+  if (domain) return structuredClone(domainRules[domain]);
   const presets = { essential: essentialRules, syntax: syntaxRules, recommended: recommendedRules, strict: { ...recommendedRules, ...strictChanges } };
   return structuredClone(presets[preset]);
 }

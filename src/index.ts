@@ -2,7 +2,7 @@ import type { OxlintConfig, OxlintOverride, RuleCategories } from "oxlint";
 import { compatibilityFiles, compatibilityRules } from "./upstream.generated.js";
 import { aiRulesFor, rulesFor, type Domain, type LocalRules, type Preset } from "./catalog.js";
 import { ruleEditor, type RuleEditor } from "./rule-editor.js";
-import { nameScope } from "./rule-helpers.js";
+import { enableCompatibilityPlugin, nameScope } from "./rule-helpers.js";
 
 export type { Domain, Preset, RuleId } from "./catalog.js";
 export type { RuleEditor } from "./rule-editor.js";
@@ -99,11 +99,13 @@ export function createConfig(options: ConfigOptions = {}): OxlintConfig {
     rules,
   };
   if (compatibility) {
-    const inherited = Object.fromEntries(Object.entries(compatibility).filter(([id]) => !Object.hasOwn(rules, id)));
-    scopedOverrides.unshift({ files: [...compatibilityFiles], rules: inherited });
+    scopedOverrides.unshift({ files: [...compatibilityFiles], rules: compatibility });
   }
   if (scopedOverrides.length || overrides.length) {
     config.overrides = [...scopedOverrides, ...structuredClone(overrides)];
+  }
+  if ([config, ...(config.overrides ?? [])].some(block => block.rules?.["setup/no-octal"] !== undefined)) {
+    enableCompatibilityPlugin(config);
   }
   return config;
 }

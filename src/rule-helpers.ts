@@ -45,6 +45,13 @@ function scopedBlock(config: OxlintConfig, target: RuleTarget): OxlintOverride {
 }
 
 type Block = OxlintConfig | OxlintOverride;
+const compatibilityPlugin = "oxlint-config-setup/compat";
+export function enableCompatibilityPlugin(config: OxlintConfig) {
+  const plugins = config.jsPlugins ??= [];
+  if (!plugins.some(plugin => (typeof plugin === "string" ? plugin : plugin.specifier) === compatibilityPlugin)) {
+    plugins.push(compatibilityPlugin);
+  }
+}
 function ruleKey(block: Block, id: RuleId) {
   const bare = id.replace(/^eslint\//, "");
   return block.rules && !Object.hasOwn(block.rules, id) && Object.hasOwn(block.rules, bare) ? bare : id;
@@ -78,6 +85,7 @@ function change(config: OxlintConfig, id: RuleId, target: RuleTarget | undefined
     edits.push({ block, key, value });
   }
   for (const { block, key, value } of edits) (block.rules ??= {})[key] = value;
+  if (id === "setup/no-octal" && edits.length) enableCompatibilityPlugin(config);
   if (scope && !config.overrides?.includes(scope)) (config.overrides ??= []).push(scope);
 }
 

@@ -27,7 +27,7 @@ pnpm add -D -E oxlint-config-setup@0.4.0 oxlint@1.95.0 tsrs@7.1.0-beta.tsrs6
 
 ## Configure Oxlint
 
-Create `oxlint.config.mts` next to `package.json`. The default preset follows typescript-eslint’s `recommended-type-checked` rules.
+Create `oxlint.config.mts` next to `package.json`. Version 0.4.0 follows typescript-eslint’s `recommended-type-checked` rules. The next release also starts with the ESLint recommended rules. Both typed presets apply the TypeScript settings next and turn off rules that conflict with formatters last. For example, both tiers catch a stray `debugger`, and a TypeScript file leaves duplicate object keys to the compiler. You can still change individual rules after creating the config. Oxfmt and Prettier both work with this setup.
 
 ```ts
 import { createConfig } from "oxlint-config-setup";
@@ -81,6 +81,48 @@ export default config;
 ```
 
 Use `{ files: ["src/legacy/**/*.ts"] }` to target your own file patterns. For more edits, see the [rule helpers](https://github.com/sebastian-software/oxlint-config-setup#edit-rules-after-creating-the-config).
+
+## Check React components and hooks
+
+The React checks are optional. A **scope** tells Oxlint which files belong to your React application. Include plain `.ts` and `.js` files too. Custom hooks often live in files that contain no JSX.
+
+```ts
+import { createConfig } from "oxlint-config-setup";
+
+export default createConfig({
+  scopes: [{ id: "ui", use: "react", files: ["src/**/*.{js,jsx,ts,tsx}"] }],
+});
+```
+
+Version 0.4.0 checks for missing keys in lists and missing image descriptions. The expanded scope after 0.4.0 also runs 14 of Meta’s recommended Hooks and React Compiler checks using the Oxlint binary. Your app only needs the usual Oxlint setup. You can use these checks even if your build does not use React Compiler.
+
+For example, this hook sets the browser tab title. The empty list tells React to run the effect once. If `title` changes later, the browser tab keeps showing the old title.
+
+```ts
+import { useEffect } from "react";
+
+export function usePageTitle(title: string) {
+  useEffect(() => { document.title = title; }, []);
+}
+```
+
+With the expanded scope, Oxlint reports an `exhaustive-deps` warning on the effect. Change `[]` to `[title]` so React updates the tab whenever the title changes. A conditional call to `useState` is an error because React relies on hooks being called in the same order on every render.
+
+## Check a custom effect hook
+
+If your app wraps `useEffect` in a hook such as `useProjectEffect(callback, dependencies)`, tell the expanded scope to check that hook’s dependency list too. Call the helper after creating the config. The target `ui` refers to the scope you named above.
+
+```ts
+import { configureRule, createConfig } from "oxlint-config-setup";
+
+const config = createConfig({
+  scopes: [{ id: "ui", use: "react", files: ["src/**/*.{js,jsx,ts,tsx}"] }],
+});
+configureRule(config, "react/exhaustive-deps", [{ additionalHooks: "^useProjectEffect$" }], { scope: "ui" });
+export default config;
+```
+
+The pattern matches the complete hook name. Use `^(useProjectEffect|useTeamEffect)$` for two names. When moving from ESLint, put this setting on the rule itself. Oxlint does not read ESLint’s shared `react-hooks.additionalEffectHooks` setting. Some ESLint options, including the switch to require a dependency list on every effect, are unavailable in Oxlint. [Supported options and examples](https://github.com/sebastian-software/oxlint-config-setup/blob/main/docs/decisions/0011-react-hooks.md)
 
 ## Customize a preset
 

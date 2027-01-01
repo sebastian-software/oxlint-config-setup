@@ -33,9 +33,11 @@ export function ruleEditor(target: string, rules: LocalRules, preset: Preset, do
     set(id, value) {
       checkId(id);
       rules[id] = structuredClone(value);
+      if (compatibility) delete compatibility[id];
     },
     severity(id, value) {
       const current = localValue(id);
+      if (compatibility && rules[id] !== undefined) delete compatibility[id];
       if (Array.isArray(current)) current[0] = value;
       else Object.assign(rules[id] === undefined && compatibility ? compatibility : rules, { [id]: value });
     },

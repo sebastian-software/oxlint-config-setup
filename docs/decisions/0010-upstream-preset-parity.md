@@ -1,6 +1,6 @@
 # 0010 — Mirror the two type-checked typescript-eslint presets
 
-- **Status** Accepted on November 30, 2026
+- **Status** Superseded for the two typed presets by [ADR 0012](0012-composed-typed-presets.md). This record describes the 0.3.0 and 0.4.0 policy.
 - **Owner** Project maintainer
 - **Replaces** The curated recommended and strict tiers in [ADR 0007](0007-core-rule-tiers.md)
 - **Revisit when** Either linter, its compiler, or the upstream reference changes, or a consumer reports a diagnostic mismatch.
@@ -36,6 +36,10 @@ The release gate reads both upstream flat configs and inspects Oxlint’s resolv
 On eight files the engines agreed on all 17 recommended and 23 strict findings by file, line, normalized rule ID, and severity. The fixtures cover all four TS extensions, a JavaScript control, a clean repair, strict option changes, and all four inherited file-specific checks. The independent project-reference workspace produced 5 essential, 9 recommended, 14 strict, and 5 syntax findings through both package entries. The eight-file AI trial retained two baseline errors and added five opt-in warnings. [Parity fixtures](../../test/parity), [project-reference test](../../test/references.mjs), [AI trial](0009-ai-overlay-trial.md).
 
 Parity covers preset configuration. The diagnostic comparison samples real programs. Compiler inference, messages, suggestions, source spans, and autofixes can differ between implementations. Add reported counterexamples to the fixture and record any remaining difference here.
+
+## Follow-up
+
+On December 1, 2026, we tested the ESLint recommended base in ES modules, CommonJS, and TypeScript. [ADR 0012](0012-composed-typed-presets.md) records the adopted configuration order, the formatter policy, and the two rule-ID gaps.
 
 ## Release decision
 

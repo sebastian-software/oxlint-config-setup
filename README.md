@@ -1,15 +1,19 @@
 # Oxlint Config Setup
 
-Run typescript-eslint’s type-checked presets with Oxlint and the Rust `tsrs` backend. Use the factory for file-specific exceptions or extend a generated JSON preset. [Setup guide](https://sebastian-software.github.io/oxlint-config-setup/guide/setup/).
+Use the rule choices and options that typescript-eslint’s maintainers publish in their type-checked presets. We translate those settings into Oxlint configuration at build time. Your project installs this package, Oxlint, and the Rust `tsrs` backend for type-aware checks. ESLint and its plugins stay in our development dependencies.
+
+Choose `recommended` or `strict`, then use the factory for file-specific exceptions or extend a generated JSON preset. [Setup guide](https://sebastian-software.github.io/oxlint-config-setup/guide/setup/).
+
+The table describes the presets in this checkout. The published 0.4.0 package uses the earlier TypeScript-only selection for the two typed tiers.
 
 | Preset | Active rules on TypeScript | Policy |
 | --- | ---: | --- |
-| `recommended` (default) | 47 | All 43 rules in typescript-eslint’s recommended-type-checked rule block plus its four TypeScript-file rules. |
-| `strict` | 75 | All 71 rules in strict-type-checked plus the same four TypeScript-file rules. Includes upstream’s stricter options. |
+| `recommended` (default) | 91 | ESLint recommended and typescript-eslint recommended-type-checked, with formatter conflicts turned off. |
+| `strict` | 119 | The same ESLint base and formatter settings with typescript-eslint strict-type-checked, including its stricter options. |
 | `essential` | 5 | A small project-defined policy for breakpoints, duplicate keys and enum values, and async mistakes. |
 | `syntax` | 5 | A project-defined policy for breakpoints, duplicate keys and enum values, suppression comments, and explicit `any`. Runs with Oxlint alone. |
 
-The reference is `@typescript-eslint/eslint-plugin@8.74.0`. The release gate checks rule membership, severity, options, file scope, and concrete findings against ESLint. [Preset parity and engine differences](docs/decisions/0010-upstream-preset-parity.md).
+The build reads `@eslint/js@10.0.1`, `@typescript-eslint/eslint-plugin@8.74.0`, and `eslint-config-prettier@10.1.9` in that order. Oxlint runs the rules. A bundled rule catches legacy numeric literals such as `010`. The native parser or the redeclaration rule handles duplicate parameters in the tested JavaScript cases. User overrides can re-enable an individual formatting rule. [Rule sources, exceptions, and tests](docs/decisions/0012-composed-typed-presets.md).
 
 ## Install from npm
 
@@ -79,6 +83,10 @@ export default config;
 
 Pass `{ files: ["src/adapters/**/*.ts"] }` for a custom glob or `{ scope: "unit" }` for a scope declared in `createConfig`. Built-in scope names are `tests`, `e2e`, `stories`, `scripts`, `configs`, and `declarations`. A declared scope takes precedence over a built-in name. Built-in scopes select files only. To enable framework rules, declare a scope with `use: "react"`, `"node"`, `"vitest"`, or `"jest"`. [Customization contract](docs/decisions/0003-customization.md), [framework scopes](docs/decisions/0008-domain-scopes.md).
 
+### React components and custom hooks
+
+For a React app, add a scope such as `{ id: "ui", use: "react", files: ["src/**/*.{js,jsx,ts,tsx}"] }`. Version 0.4.0 checks list keys and image descriptions. The expanded scope after 0.4.0 also catches conditional hooks, missing effect dependencies and direct state mutation. Oxlint runs the checks itself. A contributor dependency on Meta’s ESLint plugin supplies the reference settings. [Setup guide and custom hook example](site/app/routes/guide/setup.mdx#check-react-components-and-hooks) · [Option compatibility](docs/decisions/0011-react-hooks.md)
+
 ## Enable the optional AI overlay
 
 Use `createConfig({ ai: true })` to add two review warnings to recommended. One flags an assertion that narrows a type without compiler-visible evidence. The other flags a lint-disable comment that omits rule names. The syntax preset can run the directive check on its own. All four baseline presets leave the overlay off.
@@ -99,7 +107,7 @@ Run `pnpm exec oxlint -f agent` for line-level repair guidance. A warning-only r
 
 Release Please uses Conventional Commits on `main` to open a PR with the next package version and generated changelog. Merging that PR creates the component tag and GitHub release. The publish job tests the released commit and publishes the verified tarball to npm using OIDC. [Release workflow](.github/workflows/publish.yml), [earlier releases](https://github.com/sebastian-software/oxlint-config-setup-v1/releases).
 
-Run `pnpm run release:check` to pack the candidate and run the installed-consumer tests. Regenerate the upstream catalog with `pnpm run sync:presets` after reviewing a dependency update. Run `pnpm run check:presets` to detect drift.
+Run `pnpm run release:check` to pack the candidate and run the installed-consumer tests. On dependency PRs, CI shows which rules, options or scopes changed. To review an update locally, run `pnpm run sync:presets`, inspect `git diff -- src/upstream.generated.ts test/snapshots docs/research/2026-12-01-preset-comparison`, and commit the reviewed changes with the update. `pnpm run check:presets` verifies the saved snapshots. [How to review a rule update](docs/decisions/0011-react-hooks.md#reviewing-an-update)
 
 `pnpm test` exercises fresh pnpm consumers against the pinned Oxlint. Use `pnpm test npm 1.96.0` for the candidate version with npm. Both run the four presets as installed packages, compare the factory and JSON results, rebuild referenced declarations, and check the language server on an opened TypeScript file. [Compatibility matrix and reproduction](docs/research/2026-11-30-project-references.md).
 

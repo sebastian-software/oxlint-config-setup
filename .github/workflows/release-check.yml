@@ -18,4 +18,6 @@ jobs:
         with:
           node-version: 24.22.3
       - run: pnpm install --frozen-lockfile
+      - name: Show changes to rule settings and option schemas
+        run: pnpm run check:presets
       - run: pnpm run release:check

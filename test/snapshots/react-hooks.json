@@ -1,0 +1,228 @@
+{
+  "nativeHookSettings": null,
+  "rules": {
+    "react-hooks/config": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": null
+    },
+    "react-hooks/error-boundaries": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/error-boundaries",
+      "oxlintOptions": []
+    },
+    "react-hooks/exhaustive-deps": {
+      "recommended": "warn",
+      "eslintOptions": [
+        {
+          "additionalProperties": false,
+          "enableDangerousAutofixThisMayCauseInfiniteLoops": false,
+          "properties": {
+            "additionalHooks": {
+              "type": "string"
+            },
+            "enableDangerousAutofixThisMayCauseInfiniteLoops": {
+              "type": "boolean"
+            },
+            "experimental_autoDependenciesHooks": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "requireExplicitEffectDeps": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/exhaustive-deps",
+      "oxlintOptions": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "additionalHooks": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "react-hooks/gating": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": null
+    },
+    "react-hooks/globals": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/globals",
+      "oxlintOptions": []
+    },
+    "react-hooks/immutability": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/immutability",
+      "oxlintOptions": []
+    },
+    "react-hooks/incompatible-library": {
+      "recommended": "warn",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/incompatible-library",
+      "oxlintOptions": []
+    },
+    "react-hooks/preserve-manual-memoization": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/preserve-manual-memoization",
+      "oxlintOptions": []
+    },
+    "react-hooks/purity": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/purity",
+      "oxlintOptions": []
+    },
+    "react-hooks/refs": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/refs",
+      "oxlintOptions": []
+    },
+    "react-hooks/rules-of-hooks": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "additionalHooks": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/rules-of-hooks",
+      "oxlintOptions": []
+    },
+    "react-hooks/set-state-in-effect": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/set-state-in-effect",
+      "oxlintOptions": []
+    },
+    "react-hooks/set-state-in-render": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/set-state-in-render",
+      "oxlintOptions": []
+    },
+    "react-hooks/static-components": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/static-components",
+      "oxlintOptions": []
+    },
+    "react-hooks/unsupported-syntax": {
+      "recommended": "warn",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/unsupported-syntax",
+      "oxlintOptions": []
+    },
+    "react-hooks/use-memo": {
+      "recommended": "error",
+      "eslintOptions": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      ],
+      "eslintDefaultOptions": null,
+      "native": "react/use-memo",
+      "oxlintOptions": []
+    }
+  }
+}
